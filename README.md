@@ -1,0 +1,36 @@
+# Planner Diário
+
+Organizador pessoal feito sob medida pra mim: água, remédios, tarefas e eventos do dia, num app web que dá pra instalar no iPhone e usar no computador.
+
+## Por que
+
+Os métodos e apps que testei exigiam que eu cuidasse do sistema (revisar lista, atualizar agenda, lembrar de abrir). Esse app segue o contrário: registrar tem que ser rápido, o app vem até mim e mostra só o que importa hoje.
+
+## O que já funciona (v0.1)
+
+- **Hoje:** saudação que muda com o horário (sol de dia, lua à noite), semana atual, água com copo enchendo, check dos remédios, linha do tempo do dia com o traço "agora" se movendo sozinho, check nas tarefas e notas que abrem ao tocar no card
+- **Criar e editar:** tarefa ou evento com título, cor, dia, horário, duração, alertas, prazo (tarefas) e notas
+- **Histórico:** água por semana e por mês, média diária e dias com a meta batida
+- **Lembretes:** lista dos próximos alertas (notificações no celular chegam na próxima versão)
+- **Ajustes:** meta de água e nomes dos remédios
+
+Os dados ficam salvos no próprio aparelho por enquanto.
+
+## Próximos passos
+
+- Salvar os dados no Supabase (sincronizar celular e computador)
+- Notificações no iPhone (Web Push)
+- Resumo semanal com IA
+
+## Tecnologias
+
+Next.js (App Router) + TypeScript, como PWA. Hospedagem na Vercel.
+
+## Rodar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+Abra http://localhost:3000.

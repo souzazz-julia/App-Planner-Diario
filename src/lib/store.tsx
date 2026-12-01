@@ -1,0 +1,113 @@
+'use client';
+
+// "Caderno" do app: guarda tudo no próprio aparelho (localStorage).
+// Na próxima versão, isso vai pro Supabase pra sincronizar celular e PC.
+
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+
+export type Tipo = 'tarefa' | 'evento';
+
+export interface Item {
+  id: string;
+  tipo: Tipo;
+  titulo: string;
+  dia: string; // "2026-12-01"
+  inicio: string; // "20:00"
+  fim: string; // "21:00"
+  cor: string;
+  alertas: number[]; // minutos antes: 0 = na hora
+  prazo: string | null; // só tarefas
+  notas: string;
+  feita: boolean; // só tarefas
+}
+
+export interface Dados {
+  ajustes: {
+    metaAgua: number; // ml
+    remedios: string[];
+  };
+  agua: Record<string, number[]>; // dia -> registros em ml
+  remedios: Record<string, boolean[]>; // dia -> tomou cada remédio?
+  itens: Item[];
+}
+
+const CHAVE = 'planner-diario:v1';
+
+const INICIAL: Dados = {
+  ajustes: { metaAgua: 2000, remedios: ['Remédio 1', 'Remédio 2', 'Remédio 3', 'Remédio 4'] },
+  agua: {},
+  remedios: {},
+  itens: [],
+};
+
+function carregar(): Dados {
+  try {
+    const salvo = localStorage.getItem(CHAVE);
+    if (!salvo) return INICIAL;
+    const d = JSON.parse(salvo) as Partial<Dados>;
+    return {
+      ajustes: { ...INICIAL.ajustes, ...d.ajustes },
+      agua: d.agua ?? {},
+      remedios: d.remedios ?? {},
+      itens: d.itens ?? [],
+    };
+  } catch {
+    return INICIAL;
+  }
+}
+
+interface Contexto {
+  dados: Dados;
+  pronto: boolean;
+  atualizar: (mudar: (d: Dados) => Dados) => void;
+}
+
+const PlannerContext = createContext<Contexto | null>(null);
+
+export function PlannerProvider({ children }: { children: ReactNode }) {
+  const [dados, setDados] = useState<Dados>(INICIAL);
+  const [pronto, setPronto] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carrega o que ficou salvo no aparelho
+    setDados(carregar());
+    setPronto(true);
+  }, []);
+
+  const atualizar = useCallback((mudar: (d: Dados) => Dados) => {
+    setDados((atual) => {
+      const novo = mudar(atual);
+      try {
+        localStorage.setItem(CHAVE, JSON.stringify(novo));
+      } catch {
+        // sem espaço ou modo privado: segue sem salvar
+      }
+      return novo;
+    });
+  }, []);
+
+  return <PlannerContext.Provider value={{ dados, pronto, atualizar }}>{children}</PlannerContext.Provider>;
+}
+
+export function usePlanner(): Contexto {
+  const ctx = useContext(PlannerContext);
+  if (!ctx) throw new Error('usePlanner precisa estar dentro do PlannerProvider');
+  return ctx;
+}
+
+/** Relógio que atualiza sozinho (padrão: a cada 30 segundos). */
+// Começa vazio e só lê o relógio no aparelho (nunca no servidor).
+export function useAgora(intervaloMs = 30000): Date | null {
+  const [agora, setAgora] = useState<Date | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lê o relógio assim que abre
+    setAgora(new Date());
+    const t = setInterval(() => setAgora(new Date()), intervaloMs);
+    return () => clearInterval(t);
+  }, [intervaloMs]);
+  return agora;
+}
+
+export function novoId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
