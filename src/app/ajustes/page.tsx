@@ -10,8 +10,9 @@ export default function Ajustes() {
   const { dados, pronto, atualizar } = usePlanner();
   if (!pronto) return <main className="carregando" />;
 
-  const { metaAgua, remedios } = dados.ajustes;
+  const { nome, metaAgua, remedios } = dados.ajustes;
 
+  const mudarNome = (valor: string) => atualizar((d) => ({ ...d, ajustes: { ...d.ajustes, nome: valor } }));
   const mudarMeta = (ml: number) => atualizar((d) => ({ ...d, ajustes: { ...d.ajustes, metaAgua: ml } }));
   const mudarRemedio = (i: number, nome: string) =>
     atualizar((d) => ({ ...d, ajustes: { ...d.ajustes, remedios: d.ajustes.remedios.map((r, j) => (j === i ? nome : r)) } }));
@@ -29,6 +30,19 @@ export default function Ajustes() {
       <div className="linha-topo">
         <h1 className="titulo-tela">Ajustes</h1>
       </div>
+
+      <section className="card-branco">
+        <label className="campo">
+          <span style={{ fontSize: 15 }}>Seu nome</span>
+          <input
+            className="entrada menor"
+            value={nome}
+            onChange={(e) => mudarNome(e.target.value)}
+            placeholder="Como o app vai te chamar"
+            autoComplete="given-name"
+          />
+        </label>
+      </section>
 
       <section className="card-branco">
         <h2 style={{ fontSize: 15 }}>Meta de água por dia</h2>

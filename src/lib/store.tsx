@@ -23,6 +23,7 @@ export interface Item {
 
 export interface Dados {
   ajustes: {
+    nome: string;
     metaAgua: number; // ml
     remedios: string[];
   };
@@ -34,7 +35,7 @@ export interface Dados {
 const CHAVE = 'planner-diario:v1';
 
 const INICIAL: Dados = {
-  ajustes: { metaAgua: 2000, remedios: ['Remédio 1', 'Remédio 2', 'Remédio 3', 'Remédio 4'] },
+  ajustes: { nome: '', metaAgua: 2000, remedios: ['Remédio 1', 'Remédio 2', 'Remédio 3', 'Remédio 4'] },
   agua: {},
   remedios: {},
   itens: [],

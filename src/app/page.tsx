@@ -17,6 +17,7 @@ export default function Hoje() {
   const hoje = isoDia(agora);
   const agoraMin = agora.getHours() * 60 + agora.getMinutes();
   const meta = dados.ajustes.metaAgua;
+  const nome = dados.ajustes.nome.trim();
 
   // Água
   const registros = dados.agua[hoje] ?? [];
@@ -63,8 +64,16 @@ export default function Hoje() {
 
       <div className="saudacao">
         <div>
-          <h1>{saudacao(agora)},<br /><span>Julia!</span></h1>
-          <p>Um gole de cada vez.</p>
+          {nome ? (
+            <h1>{saudacao(agora)},<br /><span>{nome}!</span></h1>
+          ) : (
+            <h1>{saudacao(agora)}!</h1>
+          )}
+          {nome ? (
+            <p>Um gole de cada vez.</p>
+          ) : (
+            <p><Link href="/ajustes" style={{ fontWeight: 700 }}>Como quer ser chamada?</Link></p>
+          )}
         </div>
         <IconeCeu dia={ehDia(agora)} />
       </div>

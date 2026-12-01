@@ -12,7 +12,7 @@ Os métodos e apps que testei exigiam que eu cuidasse do sistema (revisar lista,
 - **Criar e editar:** tarefa ou evento com título, cor, dia, horário, duração, alertas, prazo (tarefas) e notas
 - **Histórico:** água por semana e por mês, média diária e dias com a meta batida
 - **Lembretes:** lista dos próximos alertas (notificações no celular chegam na próxima versão)
-- **Ajustes:** meta de água e nomes dos remédios
+- **Ajustes:** seu nome (usado na saudação), meta de água e nomes dos remédios
 
 Os dados ficam salvos no próprio aparelho por enquanto.
 
