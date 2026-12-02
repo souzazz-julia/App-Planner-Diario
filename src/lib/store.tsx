@@ -21,6 +21,15 @@ export interface Item {
   feita: boolean; // só tarefas
 }
 
+export interface Lembrete {
+  id: string;
+  tipo: 'agua' | 'remedio';
+  remedio: number; // posição do remédio na lista dos Ajustes (só pra tipo "remedio")
+  horario: string; // "08:00"
+  dias: number[]; // 0 = domingo ... 6 = sábado
+  ativo: boolean;
+}
+
 export interface Dados {
   ajustes: {
     nome: string;
@@ -30,6 +39,7 @@ export interface Dados {
   agua: Record<string, number[]>; // dia -> registros em ml
   remedios: Record<string, boolean[]>; // dia -> tomou cada remédio?
   itens: Item[];
+  lembretes: Lembrete[];
 }
 
 const CHAVE = 'planner-diario:v1';
@@ -39,6 +49,7 @@ const INICIAL: Dados = {
   agua: {},
   remedios: {},
   itens: [],
+  lembretes: [],
 };
 
 function carregar(): Dados {
@@ -51,6 +62,7 @@ function carregar(): Dados {
       agua: d.agua ?? {},
       remedios: d.remedios ?? {},
       itens: d.itens ?? [],
+      lembretes: d.lembretes ?? [],
     };
   } catch {
     return INICIAL;

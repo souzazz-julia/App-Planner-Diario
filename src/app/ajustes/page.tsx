@@ -1,6 +1,8 @@
 'use client';
 
-import { IconeLixo, IconeMais } from '@/components/Icones';
+import { useRouter } from 'next/navigation';
+import { IconeLixo, IconeMais, IconeSino } from '@/components/Icones';
+import { resumoDias, tituloLembrete } from '@/lib/lembretes';
 import { formatarLitros } from '@/lib/datas';
 import { usePlanner } from '@/lib/store';
 
@@ -8,6 +10,7 @@ const METAS = [1500, 2000, 2500, 3000];
 
 export default function Ajustes() {
   const { dados, pronto, atualizar } = usePlanner();
+  const router = useRouter();
   if (!pronto) return <main className="carregando" />;
 
   const { nome, metaAgua, remedios } = dados.ajustes;
@@ -23,7 +26,17 @@ export default function Ajustes() {
       ...d,
       ajustes: { ...d.ajustes, remedios: d.ajustes.remedios.filter((_, j) => j !== i) },
       remedios: Object.fromEntries(Object.entries(d.remedios).map(([dia, lista]) => [dia, lista.filter((_, j) => j !== i)])),
+      // Lembretes desse remédio somem; os dos remédios seguintes acompanham a nova posição
+      lembretes: d.lembretes
+        .filter((l) => !(l.tipo === 'remedio' && l.remedio === i))
+        .map((l) => (l.tipo === 'remedio' && l.remedio > i ? { ...l, remedio: l.remedio - 1 } : l)),
     }));
+  const alternarLembrete = (id: string) =>
+    atualizar((d) => ({ ...d, lembretes: d.lembretes.map((l) => (l.id === id ? { ...l, ativo: !l.ativo } : l)) }));
+  const abrirLembrete = (query: string) => router.push(`/ajustes/lembrete?${query}&n=${Date.now()}`);
+  const ordenados = [...dados.lembretes].sort((a, b) =>
+    a.tipo !== b.tipo ? (a.tipo === 'agua' ? -1 : 1) : a.remedio - b.remedio || a.horario.localeCompare(b.horario),
+  );
 
   return (
     <main className="tela">
@@ -97,6 +110,58 @@ export default function Ajustes() {
         <button className="acao" style={{ background: 'var(--lotus)', alignSelf: 'flex-start', height: 44 }} onClick={adicionarRemedio}>
           <IconeMais tamanho={16} espessura={2.4} /> Adicionar remédio
         </button>
+      </section>
+
+      <section className="card-branco">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <IconeSino tamanho={18} espessura={2.2} />
+          <h2 style={{ fontSize: 15 }}>Lembretes de água e remédios</h2>
+        </div>
+        {ordenados.length === 0 ? (
+          <p className="vazio" style={{ padding: '4px 0' }}>Nenhum lembrete ainda.</p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {ordenados.map((l) => (
+              <div
+                key={l.id}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 8, borderRadius: 14, padding: '6px 8px 6px 12px',
+                  background: l.ativo ? (l.tipo === 'agua' ? 'var(--aqua)' : 'var(--lotus)') : 'var(--cinza)',
+                  color: l.ativo ? 'var(--tinta)' : 'var(--suave)',
+                }}
+              >
+                <button
+                  onClick={() => abrirLembrete(`id=${l.id}`)}
+                  aria-label={`Editar lembrete: ${tituloLembrete(l, remedios)} às ${l.horario}`}
+                  style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', padding: '4px 0', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, color: 'inherit' }}
+                >
+                  <strong style={{ fontSize: 18, fontWeight: 800 }}>{l.horario}</strong>
+                  <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                    <span style={{ fontSize: 14, fontWeight: 800 }}>{tituloLembrete(l, remedios)}</span>
+                    <span style={{ fontSize: 12, fontWeight: 600 }}>{resumoDias(l.dias)}</span>
+                  </span>
+                </button>
+                <button
+                  role="switch"
+                  aria-checked={l.ativo}
+                  aria-label={`${l.ativo ? 'Desligar' : 'Ligar'} lembrete das ${l.horario}`}
+                  className={`interruptor${l.ativo ? ' on' : ''}`}
+                  onClick={() => alternarLembrete(l.id)}
+                >
+                  <span />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="acao" style={{ background: 'var(--aqua)', height: 44 }} onClick={() => abrirLembrete('tipo=agua')}>
+            <IconeMais tamanho={16} espessura={2.4} /> Lembrete de água
+          </button>
+          <button className="acao" style={{ background: 'var(--lotus)', height: 44 }} onClick={() => abrirLembrete('tipo=remedio')}>
+            <IconeMais tamanho={16} espessura={2.4} /> Lembrete de remédio
+          </button>
+        </div>
       </section>
 
       <p className="texto-suave" style={{ margin: 0, fontWeight: 600 }}>

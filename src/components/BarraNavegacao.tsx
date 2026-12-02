@@ -19,7 +19,7 @@ export default function BarraNavegacao() {
   const [escolhendo, setEscolhendo] = useState(false);
 
   // No formulário de criar, a barra some pra dar lugar ao botão Salvar.
-  if (caminho.startsWith('/novo')) return null;
+  if (caminho.startsWith('/novo') || caminho.startsWith('/ajustes/lembrete')) return null;
 
   const criar = (tipo: 'tarefa' | 'evento') => {
     setEscolhendo(false);
