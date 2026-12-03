@@ -130,11 +130,9 @@ export default function Hoje() {
         })}
       </div>
 
-      {!vendoHoje && (
+      {!vendoHoje && !diaFuturo && (
         <p className="aviso-dia">
-          {diaFuturo
-            ? `Mostrando ${tituloDia.toLowerCase()}. Água e remédios só podem ser registrados quando o dia chegar.`
-            : `Mostrando água e remédios de ${tituloDia.toLowerCase()}. O que você registrar aqui vai para esse dia.`}
+          Mostrando água e remédios de {tituloDia.toLowerCase()}. O que você registrar aqui vai para esse dia.
         </p>
       )}
 
