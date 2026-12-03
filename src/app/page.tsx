@@ -108,7 +108,7 @@ export default function Hoje() {
           const iso = isoDia(d);
           const estado = iso < hoje ? 'passado' : iso === hoje ? 'hoje' : 'futuro';
           const bateuMeta = (dados.agua[iso] ?? []).reduce((s, v) => s + v, 0) >= meta;
-          const temAlgo = dados.itens.some((it) => it.dia === iso);
+          const temEvento = dados.itens.some((it) => it.dia === iso && it.tipo === 'evento');
           const escolhido = iso === diaVisto;
           return (
             <button
@@ -116,13 +116,13 @@ export default function Hoje() {
               className={`dia ${estado}${escolhido ? ' escolhido' : ''}`}
               aria-current={estado === 'hoje' ? 'date' : undefined}
               aria-pressed={escolhido}
-              aria-label={`${dataPorExtenso(d)}${temAlgo ? ', tem algo marcado' : ''}`}
+              aria-label={`${dataPorExtenso(d)}${temEvento ? ', tem evento' : ''}`}
               onClick={() => setDiaEscolhido(iso === hoje ? null : iso)}
             >
               <span className="sigla">{DIAS_CURTOS[i]}</span>
               <span className="numero">{d.getDate()}</span>
               <span className="pontos">
-                {temAlgo && <span className="ponto marcado" />}
+                {temEvento && <span className="ponto marcado" />}
                 {estado === 'passado' && bateuMeta && <span className="ponto" />}
               </span>
             </button>
