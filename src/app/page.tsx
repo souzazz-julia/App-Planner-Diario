@@ -22,28 +22,31 @@ export default function Hoje() {
   const meta = dados.ajustes.metaAgua;
   const nome = dados.ajustes.nome.trim();
 
+  // Dia escolhido (água e remédios seguem o dia escolhido na semana)
+  const diaVisto = diaEscolhido ?? hoje;
+  const diaFuturo = diaVisto > hoje;
+
   // Água
-  const registros = dados.agua[hoje] ?? [];
+  const registros = dados.agua[diaVisto] ?? [];
   const totalAgua = registros.reduce((s, v) => s + v, 0);
   const porcentagem = Math.round((totalAgua / meta) * 100);
   const nivel = Math.min(totalAgua / meta, 1);
   const beber = (ml: number) =>
-    atualizar((d) => ({ ...d, agua: { ...d.agua, [hoje]: [...(d.agua[hoje] ?? []), ml] } }));
+    atualizar((d) => ({ ...d, agua: { ...d.agua, [diaVisto]: [...(d.agua[diaVisto] ?? []), ml] } }));
   const desfazer = () =>
-    atualizar((d) => ({ ...d, agua: { ...d.agua, [hoje]: (d.agua[hoje] ?? []).slice(0, -1) } }));
+    atualizar((d) => ({ ...d, agua: { ...d.agua, [diaVisto]: (d.agua[diaVisto] ?? []).slice(0, -1) } }));
 
   // Remédios
   const nomes = dados.ajustes.remedios;
-  const tomados = nomes.map((_, i) => dados.remedios[hoje]?.[i] ?? false);
+  const tomados = nomes.map((_, i) => dados.remedios[diaVisto]?.[i] ?? false);
   const alternarRemedio = (i: number) =>
     atualizar((d) => {
-      const lista = nomes.map((_, j) => d.remedios[hoje]?.[j] ?? false);
+      const lista = nomes.map((_, j) => d.remedios[diaVisto]?.[j] ?? false);
       lista[i] = !lista[i];
-      return { ...d, remedios: { ...d.remedios, [hoje]: lista } };
+      return { ...d, remedios: { ...d.remedios, [diaVisto]: lista } };
     });
 
-  // Dia escolhido e a semana dele
-  const diaVisto = diaEscolhido ?? hoje;
+  // Semana do dia escolhido
   const dataVista = deIso(diaVisto);
   const semana = diasDaSemana(dataVista);
   const vendoHoje = diaVisto === hoje;
@@ -127,6 +130,14 @@ export default function Hoje() {
         })}
       </div>
 
+      {!vendoHoje && (
+        <p className="aviso-dia">
+          {diaFuturo
+            ? `Mostrando ${tituloDia.toLowerCase()}. Água e remédios só podem ser registrados quando o dia chegar.`
+            : `Mostrando água e remédios de ${tituloDia.toLowerCase()}. O que você registrar aqui vai para esse dia.`}
+        </p>
+      )}
+
       <div className="dupla">
         <section className="card agua" aria-labelledby="titulo-agua">
           <div className="cabecalho-card">
@@ -155,6 +166,7 @@ export default function Hoje() {
                 key={i}
                 className={`botao-agua${i === lista.length - 1 ? ' forte' : ''}`}
                 aria-label={`Registrar ${ml} ml de água`}
+                disabled={diaFuturo}
                 onClick={() => beber(ml)}
               >
                 +{ml}
@@ -170,7 +182,7 @@ export default function Hoje() {
           </div>
           <div className="lista-remedios">
             {nomes.map((nome, i) => (
-              <button key={i} className="remedio" aria-pressed={tomados[i]} onClick={() => alternarRemedio(i)}>
+              <button key={i} className="remedio" aria-pressed={tomados[i]} disabled={diaFuturo} onClick={() => alternarRemedio(i)}>
                 <span className={`marcador${tomados[i] ? ' on' : ''}`}>{tomados[i] && <IconeCheck tamanho={12} />}</span>
                 {nome}
               </button>
