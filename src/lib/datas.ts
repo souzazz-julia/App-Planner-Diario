@@ -46,6 +46,12 @@ export function dataPorExtenso(d: Date): string {
   return `${DIAS_LONGOS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
 }
 
+/** "Qui, 26 nov" (cabe numa linha só) */
+export function dataCurta(d: Date): string {
+  const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  return `${dias[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
+}
+
 /** Os 7 dias (domingo a sábado) da semana que contém a data. */
 export function diasDaSemana(d: Date): Date[] {
   const domingo = new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());

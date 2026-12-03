@@ -5,7 +5,7 @@ import { useState } from 'react';
 import LinhaDoTempo from '@/components/LinhaDoTempo';
 import { IconeCeu, IconeCheck, IconeDesfazer, IconeRelogio, IconeSino } from '@/components/Icones';
 import {
-  DIAS_CURTOS, dataPorExtenso, deIso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
+  DIAS_CURTOS, dataCurta, dataPorExtenso, deIso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
 } from '@/lib/datas';
 import { useAgora, usePlanner } from '@/lib/store';
 
@@ -62,7 +62,7 @@ export default function Hoje() {
       ? 'Amanhã'
       : diaVisto === ontem
         ? 'Ontem'
-        : dataPorExtenso(dataVista).replace(/^./, (c) => c.toUpperCase());
+        : dataCurta(dataVista);
   const itensDia = dados.itens.filter((it) => it.dia === diaVisto);
   const tarefasDia = itensDia.filter((it) => it.tipo === 'tarefa');
   const feitasDia = tarefasDia.filter((it) => it.feita).length;
@@ -193,13 +193,13 @@ export default function Hoje() {
 
       <section className="card-branco" aria-labelledby="titulo-dia">
         <div className="cabecalho-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div className="navegador-dia">
             <button className="seta-dia" aria-label="Dia anterior" onClick={() => mudarDia(-1)}>‹</button>
-            <h2 id="titulo-dia" style={{ fontSize: 15 }}>{tituloDia}</h2>
+            <h2 id="titulo-dia">{tituloDia}</h2>
             <button className="seta-dia" aria-label="Próximo dia" onClick={() => mudarDia(1)}>›</button>
           </div>
           {!vendoHoje ? (
-            <button className="ficha" style={{ height: 32 }} onClick={() => setDiaEscolhido(null)}>Voltar para hoje</button>
+            <button className="ficha botao-hoje" onClick={() => setDiaEscolhido(null)}>Voltar para hoje</button>
           ) : (
             tarefasDia.length > 0 && <span className="texto-suave">{feitasDia} de {tarefasDia.length} feitas</span>
           )}

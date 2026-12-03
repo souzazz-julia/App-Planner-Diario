@@ -322,3 +322,8 @@ button.dia.hoje { background: var(--lirio); }
 }
 
 .botao-agua:disabled, .remedio:disabled, .botao-desfazer:disabled { opacity: 0.45; cursor: default; }
+
+/* Navegação entre dias no card "Seu dia" */
+.navegador-dia { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.navegador-dia h2 { font-size: 15px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+.botao-hoje { height: 32px; padding: 0 12px; white-space: nowrap; flex-shrink: 0; }
