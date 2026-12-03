@@ -130,12 +130,6 @@ export default function Hoje() {
         })}
       </div>
 
-      {!vendoHoje && !diaFuturo && (
-        <p className="aviso-dia">
-          Mostrando água e remédios de {tituloDia.toLowerCase()}. O que você registrar aqui vai para esse dia.
-        </p>
-      )}
-
       <div className="dupla">
         <section className="card agua" aria-labelledby="titulo-agua">
           <div className="cabecalho-card">

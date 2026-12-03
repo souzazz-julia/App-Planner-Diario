@@ -321,8 +321,4 @@ button.dia.hoje { background: var(--lirio); }
   font-size: 18px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center;
 }
 
-.aviso-dia {
-  margin: 0; font-size: 13px; font-weight: 700; color: var(--tinta);
-  background: #EFE8FC; border-radius: 14px; padding: 10px 12px;
-}
 .botao-agua:disabled, .remedio:disabled, .botao-desfazer:disabled { opacity: 0.45; cursor: default; }
