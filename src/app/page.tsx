@@ -116,8 +116,16 @@ export default function Hoje() {
             </div>
           </div>
           <div className="botoes-agua">
-            <button className="botao-agua" onClick={() => beber(200)}>+200</button>
-            <button className="botao-agua forte" onClick={() => beber(500)}>+500</button>
+            {dados.ajustes.botoesAgua.filter((ml) => ml > 0).map((ml, i, lista) => (
+              <button
+                key={i}
+                className={`botao-agua${i === lista.length - 1 ? ' forte' : ''}`}
+                aria-label={`Registrar ${ml} ml de água`}
+                onClick={() => beber(ml)}
+              >
+                +{ml}
+              </button>
+            ))}
           </div>
         </section>
 

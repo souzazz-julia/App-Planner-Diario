@@ -14,7 +14,7 @@ Os métodos e apps que testei exigiam que eu cuidasse do sistema (revisar lista,
 - **Triagem:** uma anotação por vez, respondendo quanto esforço e quão importante; o app mostra para onde ela vai
 - **Histórico:** água por semana e por mês, média diária e dias com a meta batida
 - **Lembretes:** lista dos próximos alertas (notificações no celular chegam na próxima versão)
-- **Ajustes:** seu nome (usado na saudação), meta de água, nomes dos remédios e lembretes de água e remédios (horário e dias da semana)
+- **Ajustes:** seu nome (usado na saudação), meta de água, quantidades dos botões de água, nomes dos remédios e lembretes de água e remédios (horário e dias da semana)
 
 Os dados ficam salvos no próprio aparelho por enquanto.
 
@@ -23,6 +23,10 @@ Os dados ficam salvos no próprio aparelho por enquanto.
 - Salvar os dados no Supabase (sincronizar celular e computador)
 - Notificações no iPhone (Web Push)
 - Resumo semanal com IA
+- Caixa de entrada: anotação de "Faz logo" virar tarefa de hoje com um toque
+- Tela de remédios com mais informações e os lembretes de remédio no mesmo lugar
+- Registro de humor e emoções, com espaço para descrever o que estou sentindo
+- Ajustes mais modulares e com menos informação por tela
 
 ## Tecnologias
 

@@ -45,6 +45,7 @@ export interface Dados {
   ajustes: {
     nome: string;
     metaAgua: number; // ml
+    botoesAgua: number[]; // quantidades (ml) dos botões da tela Hoje
     remedios: string[];
   };
   agua: Record<string, number[]>; // dia -> registros em ml
@@ -57,7 +58,7 @@ export interface Dados {
 const CHAVE = 'planner-diario:v1';
 
 const INICIAL: Dados = {
-  ajustes: { nome: '', metaAgua: 2000, remedios: ['Remédio 1', 'Remédio 2', 'Remédio 3', 'Remédio 4'] },
+  ajustes: { nome: '', metaAgua: 2000, botoesAgua: [200, 500], remedios: ['Remédio 1', 'Remédio 2', 'Remédio 3', 'Remédio 4'] },
   agua: {},
   remedios: {},
   itens: [],

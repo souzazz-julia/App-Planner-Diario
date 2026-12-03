@@ -13,10 +13,12 @@ export default function Ajustes() {
   const router = useRouter();
   if (!pronto) return <main className="carregando" />;
 
-  const { nome, metaAgua, remedios } = dados.ajustes;
+  const { nome, metaAgua, remedios, botoesAgua } = dados.ajustes;
 
   const mudarNome = (valor: string) => atualizar((d) => ({ ...d, ajustes: { ...d.ajustes, nome: valor } }));
   const mudarMeta = (ml: number) => atualizar((d) => ({ ...d, ajustes: { ...d.ajustes, metaAgua: ml } }));
+  const mudarBotoes = (mudar: (b: number[]) => number[]) =>
+    atualizar((d) => ({ ...d, ajustes: { ...d.ajustes, botoesAgua: mudar(d.ajustes.botoesAgua) } }));
   const mudarRemedio = (i: number, nome: string) =>
     atualizar((d) => ({ ...d, ajustes: { ...d.ajustes, remedios: d.ajustes.remedios.map((r, j) => (j === i ? nome : r)) } }));
   const adicionarRemedio = () =>
@@ -87,6 +89,50 @@ export default function Ajustes() {
             }}
           />
         </label>
+      </section>
+
+      <section className="card-branco">
+        <h2 style={{ fontSize: 15 }}>Botões de água</h2>
+        <p className="texto-suave" style={{ margin: 0, fontWeight: 600 }}>
+          Quantidades que aparecem no card de água da tela Hoje (em ml). Até 3 botões.
+        </p>
+        {botoesAgua.map((ml, i) => (
+          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={10}
+              step={10}
+              className="entrada menor"
+              aria-label={`Quantidade do botão ${i + 1} em ml`}
+              value={ml || ''}
+              onChange={(e) => {
+                const v = Math.max(0, Math.round(Number(e.target.value)));
+                mudarBotoes((b) => b.map((x, j) => (j === i ? v : x)));
+              }}
+            />
+            <span className="texto-suave">ml</span>
+            {botoesAgua.length > 1 && (
+              <button
+                className="botao-icone"
+                style={{ background: 'var(--cinza)' }}
+                aria-label={`Remover botão de ${ml} ml`}
+                onClick={() => mudarBotoes((b) => b.filter((_, j) => j !== i))}
+              >
+                <IconeLixo />
+              </button>
+            )}
+          </div>
+        ))}
+        {botoesAgua.length < 3 && (
+          <button
+            className="acao"
+            style={{ background: 'var(--aqua)', alignSelf: 'flex-start', height: 44 }}
+            onClick={() => mudarBotoes((b) => [...b, 300])}
+          >
+            <IconeMais tamanho={16} espessura={2.4} /> Adicionar botão
+          </button>
+        )}
       </section>
 
       <section className="card-branco">
