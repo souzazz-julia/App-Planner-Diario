@@ -1,0 +1,139 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { IconeLixo } from '@/components/Icones';
+import { ESFORCOS, GRUPOS, IMPORTANCIAS, grupoDe, haQuanto } from '@/lib/caixa';
+import { type Anotacao, useAgora, usePlanner } from '@/lib/store';
+
+type Filtro = 'todas' | 'triar' | 'rapidinhas' | 'pesadas';
+
+const FILTROS: { valor: Filtro; rotulo: string }[] = [
+  { valor: 'todas', rotulo: 'Todas' },
+  { valor: 'triar', rotulo: 'Para triar' },
+  { valor: 'rapidinhas', rotulo: 'Rapidinhas' },
+  { valor: 'pesadas', rotulo: 'Pesadas' },
+];
+
+function passaNoFiltro(a: Anotacao, f: Filtro) {
+  if (f === 'todas') return true;
+  if (f === 'triar') return !a.esforco || !a.importancia;
+  if (f === 'rapidinhas') return a.esforco === 'rapidinha';
+  return a.esforco === 'pesada';
+}
+
+export default function Caixa() {
+  const { dados, pronto, atualizar } = usePlanner();
+  const agora = useAgora(60000);
+  const [filtro, setFiltro] = useState<Filtro>('todas');
+  const [aberta, setAberta] = useState<string | null>(null);
+
+  if (!pronto || !agora) return <main className="carregando" />;
+
+  const caixa = dados.caixa;
+  const paraTriar = caixa.filter((a) => !a.esforco || !a.importancia).length;
+  const visiveis = caixa.filter((a) => passaNoFiltro(a, filtro));
+
+  const apagar = (a: Anotacao) => {
+    if (!confirm('Apagar esta anotação?')) return;
+    atualizar((d) => ({ ...d, caixa: d.caixa.filter((x) => x.id !== a.id) }));
+  };
+  const triarDeNovo = (a: Anotacao) =>
+    atualizar((d) => ({ ...d, caixa: d.caixa.map((x) => (x.id === a.id ? { ...x, esforco: null, importancia: null } : x)) }));
+
+  return (
+    <main className="tela">
+      <div className="linha-topo">
+        <h1 className="titulo-tela">Caixa de entrada</h1>
+        <span className="etiqueta" style={{ background: 'var(--aqua)' }}>
+          {caixa.length} {caixa.length === 1 ? 'anotação' : 'anotações'}
+        </span>
+      </div>
+
+      {caixa.length === 0 ? (
+        <p className="vazio">
+          Sua caixa está vazia. Toque no + e escolha <strong>Anotar rápido</strong> para jogar aqui o que estiver na sua cabeça.
+        </p>
+      ) : (
+        <>
+          {paraTriar > 0 && (
+            <Link href="/triagem" className="atalho-triagem">
+              <span className="bola" aria-hidden>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4 12h16" /></svg>
+              </span>
+              <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <strong style={{ fontSize: 16 }}>{paraTriar} esperando triagem</strong>
+                <span style={{ fontSize: 13, fontWeight: 600 }}>Uma por vez, com calma</span>
+              </span>
+              <strong style={{ fontSize: 15 }}>Triar ›</strong>
+            </Link>
+          )}
+
+          <div className="fichas" role="group" aria-label="Filtrar">
+            {FILTROS.map((f) => (
+              <button
+                key={f.valor}
+                className={`ficha${filtro === f.valor ? ' on' : ''}`}
+                style={filtro === f.valor ? { background: 'var(--lirio)' } : undefined}
+                aria-pressed={filtro === f.valor}
+                onClick={() => setFiltro(f.valor)}
+              >
+                {f.rotulo}
+              </button>
+            ))}
+          </div>
+
+          {visiveis.length === 0 && <p className="vazio">Nada aqui com esse filtro.</p>}
+
+          {GRUPOS.map((g) => {
+            const itens = visiveis
+              .filter((a) => grupoDe(a).q === g.q)
+              .sort((a, b) => a.criada.localeCompare(b.criada));
+            if (itens.length === 0) return null;
+            return (
+              <section key={g.q} className="grupo-caixa" aria-label={g.titulo}>
+                <div className="grupo-titulo">
+                  <span className="cor" style={{ background: g.cor }} />
+                  <h2>{g.titulo}</h2>
+                  <span className="texto-suave">{g.dica}</span>
+                </div>
+                {itens.map((a) => {
+                  const triada = g.q !== 'triar';
+                  const abrir = aberta === a.id;
+                  return (
+                    <div
+                      key={a.id}
+                      className="anotacao"
+                      style={{ background: g.cor, borderColor: triada ? g.cor : 'var(--borda)' }}
+                    >
+                      <button className="anotacao-texto" aria-expanded={abrir} onClick={() => setAberta(abrir ? null : a.id)}>
+                        {a.texto}
+                      </button>
+                      <div className="anotacao-meta">
+                        <span>{haQuanto(a.criada, agora)}</span>
+                        {triada && (
+                          <>
+                            <span className="selo">{ESFORCOS.find((e) => e.valor === a.esforco)?.rotulo}</span>
+                            <span className="selo">{IMPORTANCIAS.find((i) => i.valor === a.importancia)?.rotulo}</span>
+                          </>
+                        )}
+                      </div>
+                      {abrir && (
+                        <div className="acoes">
+                          {triada && (
+                            <button className="acao" onClick={() => triarDeNovo(a)}>Triar de novo</button>
+                          )}
+                          <button className="acao" onClick={() => apagar(a)}><IconeLixo /> Apagar</button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </section>
+            );
+          })}
+        </>
+      )}
+    </main>
+  );
+}

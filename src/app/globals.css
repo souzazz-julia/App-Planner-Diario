@@ -262,3 +262,49 @@ textarea.entrada { height: auto; padding: 12px 14px; font-weight: 600; resize: v
 .numero-card { background: #FFFFFF; border: 1.5px solid var(--borda); border-radius: 20px; padding: 14px 16px; }
 .numero-card strong { display: block; font-size: 24px; font-weight: 800; }
 .numero-card span { font-size: 12px; font-weight: 700; color: var(--suave); }
+
+/* Gaveta: opção em linha (Anotar rápido) e aviso de enviado */
+.opcao.opcao-linha { flex-direction: row; align-items: center; gap: 14px; }
+.opcao.opcao-linha .bola { flex-shrink: 0; }
+.aviso-ok {
+  display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;
+  color: #2E6B40; background: var(--menta); border-radius: 12px; padding: 8px 12px;
+}
+
+/* Caixa de entrada */
+.atalho-triagem {
+  border-radius: 20px; background: var(--lotus); padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+  text-decoration: none; color: var(--tinta);
+}
+.atalho-triagem .bola { width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.grupo-caixa { display: flex; flex-direction: column; gap: 8px; }
+.grupo-titulo { display: flex; align-items: center; gap: 8px; }
+.grupo-titulo h2 { margin: 0; font-size: 15px; font-weight: 800; }
+.grupo-titulo .cor { width: 12px; height: 12px; border-radius: 6px; border: 1.5px solid var(--tinta); }
+.anotacao { border-radius: 16px; border: 1.5px solid transparent; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.anotacao-texto {
+  border: none; background: none; padding: 0; text-align: left; font-size: 15px; font-weight: 700;
+  color: inherit; white-space: pre-wrap;
+}
+.anotacao-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--suave); }
+.selo { font-size: 11px; font-weight: 800; background: #FFFFFF; border-radius: 8px; padding: 2px 8px; color: var(--tinta); }
+
+/* Triagem */
+.barra-progresso { height: 8px; border-radius: 4px; background: var(--cinza); overflow: hidden; }
+.barra-progresso span { display: block; height: 8px; border-radius: 4px; background: var(--rosa-forte); transition: width 0.3s; }
+.cartao-triagem {
+  border-radius: 24px; background: #FFFFFF; border: 1.5px solid var(--borda); padding: 22px 20px; min-height: 150px;
+  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+}
+.cartao-triagem strong { font-size: 22px; font-weight: 800; line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere; }
+.opcoes-triagem { display: grid; gap: 8px; }
+.opcao-triagem {
+  min-height: 52px; border-radius: 16px; border: 2px solid var(--borda); background: #FFFFFF;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px;
+}
+.opcao-triagem strong { font-size: 15px; font-weight: 800; }
+.opcao-triagem span { font-size: 11px; font-weight: 700; }
+.opcao-triagem.on { border-color: var(--tinta); }
+.resultado { border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.resultado small { font-size: 12px; font-weight: 700; color: var(--suave); }
+.resultado strong { font-size: 16px; font-weight: 800; }

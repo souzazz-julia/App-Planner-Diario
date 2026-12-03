@@ -25,7 +25,7 @@ const ALERTAS = [
   { min: 1440, rotulo: '1 dia antes' },
 ];
 
-/** Próxima hora cheia, pra sugerir um começo. */
+/** Próxima hora cheia, para sugerir um começo. */
 function proximaHora(): string {
   const d = new Date();
   return paraHora((d.getHours() + 1) * 60);
@@ -207,7 +207,7 @@ function FormularioCarregado({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <div>
                 <span className="rotulo" style={{ display: 'block' }}>Prazo</span>
-                <span className="texto-suave" style={{ fontWeight: 600 }}>Data limite pra terminar a tarefa</span>
+                <span className="texto-suave" style={{ fontWeight: 600 }}>Data limite para terminar a tarefa</span>
               </div>
               <button
                 role="switch"
@@ -232,7 +232,7 @@ function FormularioCarregado({
             rows={4}
             value={notas}
             onChange={(e) => setNotas(e.target.value)}
-            placeholder="Algo pra lembrar quando abrir o card..."
+            placeholder="Algo para lembrar quando abrir o card..."
           />
         </label>
       </main>

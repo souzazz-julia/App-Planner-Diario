@@ -17,7 +17,7 @@ export default function LinhaDoTempo({ itens, agoraMin }: { itens: Item[]; agora
   const [aberto, setAberto] = useState<string | null>(null);
 
   if (itens.length === 0) {
-    return <p className="vazio">Nada marcado pra hoje. Toca no + pra criar uma tarefa ou evento.</p>;
+    return <p className="vazio">Nada marcado para hoje. Toque no + para criar uma tarefa ou evento.</p>;
   }
 
   const ordenados = [...itens].sort((a, b) => paraMinutos(a.inicio) - paraMinutos(b.inicio));

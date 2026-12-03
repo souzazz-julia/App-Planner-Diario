@@ -1,7 +1,7 @@
 'use client';
 
 // "Caderno" do app: guarda tudo no próprio aparelho (localStorage).
-// Na próxima versão, isso vai pro Supabase pra sincronizar celular e PC.
+// Na próxima versão, isso vai para o Supabase para sincronizar celular e PC.
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
@@ -24,10 +24,21 @@ export interface Item {
 export interface Lembrete {
   id: string;
   tipo: 'agua' | 'remedio';
-  remedio: number; // posição do remédio na lista dos Ajustes (só pra tipo "remedio")
+  remedio: number; // posição do remédio na lista dos Ajustes (só para tipo "remedio")
   horario: string; // "08:00"
   dias: number[]; // 0 = domingo ... 6 = sábado
   ativo: boolean;
+}
+
+export type Esforco = 'rapidinha' | 'media' | 'pesada';
+export type Importancia = 'importa' | 'tanto';
+
+export interface Anotacao {
+  id: string;
+  texto: string;
+  criada: string; // data e hora em ISO
+  esforco: Esforco | null; // null = ainda não triada
+  importancia: Importancia | null;
 }
 
 export interface Dados {
@@ -40,6 +51,7 @@ export interface Dados {
   remedios: Record<string, boolean[]>; // dia -> tomou cada remédio?
   itens: Item[];
   lembretes: Lembrete[];
+  caixa: Anotacao[];
 }
 
 const CHAVE = 'planner-diario:v1';
@@ -50,6 +62,7 @@ const INICIAL: Dados = {
   remedios: {},
   itens: [],
   lembretes: [],
+  caixa: [],
 };
 
 function carregar(): Dados {
@@ -63,6 +76,7 @@ function carregar(): Dados {
       remedios: d.remedios ?? {},
       itens: d.itens ?? [],
       lembretes: d.lembretes ?? [],
+      caixa: d.caixa ?? [],
     };
   } catch {
     return INICIAL;

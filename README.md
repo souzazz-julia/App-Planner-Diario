@@ -10,6 +10,8 @@ Os métodos e apps que testei exigiam que eu cuidasse do sistema (revisar lista,
 
 - **Hoje:** saudação que muda com o horário (sol de dia, lua à noite), semana atual, água com copo enchendo, check dos remédios, linha do tempo do dia com o traço "agora" se movendo sozinho, check nas tarefas e notas que abrem ao tocar no card
 - **Criar e editar:** tarefa ou evento com título, cor, dia, horário, duração, alertas, prazo (tarefas) e notas
+- **Caixa de entrada:** anotar rápido pelo + (sem data nem horário) e ver tudo separado por cor: Para triar, Faz logo, Agendar na semana, Lote de rapidinhas, Quebrar em passos e Repensar, com filtros para ver só as rapidinhas ou só as pesadas
+- **Triagem:** uma anotação por vez, respondendo quanto esforço e quão importante; o app mostra para onde ela vai
 - **Histórico:** água por semana e por mês, média diária e dias com a meta batida
 - **Lembretes:** lista dos próximos alertas (notificações no celular chegam na próxima versão)
 - **Ajustes:** seu nome (usado na saudação), meta de água, nomes dos remédios e lembretes de água e remédios (horário e dias da semana)

@@ -141,7 +141,7 @@ export default function Hoje() {
         <span className="icone"><IconeRelogio /></span>
         <div>
           <small>A seguir</small>
-          <strong>{proximo ? `${proximo.titulo} às ${proximo.inicio}` : 'Nada mais marcado pra hoje'}</strong>
+          <strong>{proximo ? `${proximo.titulo} às ${proximo.inicio}` : 'Nada mais marcado para hoje'}</strong>
         </div>
       </div>
 

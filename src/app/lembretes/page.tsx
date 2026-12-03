@@ -65,7 +65,7 @@ export default function Lembretes() {
       </div>
 
       <p className="texto-suave" style={{ margin: 0, fontWeight: 600, fontSize: 14 }}>
-        Aqui aparecem os alertas das tarefas e eventos e os lembretes de água e remédios. Pra criar lembretes de água e remédios, vai em Ajustes. As notificações no celular chegam na próxima versão.
+        Aqui aparecem os alertas das tarefas e eventos e os lembretes de água e remédios. Para criar lembretes de água e remédios, vá em Ajustes. As notificações no celular chegam na próxima versão.
       </p>
 
       <section className="card-branco">

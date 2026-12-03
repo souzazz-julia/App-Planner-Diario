@@ -23,6 +23,9 @@ export const IconeCasa = ({ tamanho = 22, espessura = 2 }: P) => (
 export const IconeGrafico = ({ tamanho = 22, espessura = 2 }: P) => (
   <svg {...base(tamanho, espessura)}><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg>
 );
+export const IconeCaixa = ({ tamanho = 22, espessura = 2 }: P) => (
+  <svg {...base(tamanho, espessura)}><path d="M4 13l2.5-8h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><path d="M4 13h5l1 2h4l1-2h5" /></svg>
+);
 export const IconeMais = ({ tamanho = 26, espessura = 2.6 }: P) => (
   <svg {...base(tamanho, espessura)}><path d="M12 5v14M5 12h14" /></svg>
 );
