@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { IconeLixo } from '@/components/Icones';
+import ListaTarefas from '@/components/ListaTarefas';
 import { ESFORCOS, GRUPOS, IMPORTANCIAS, grupoDe, haQuanto } from '@/lib/caixa';
 import { type Anotacao, useAgora, usePlanner } from '@/lib/store';
 
@@ -27,12 +28,14 @@ export default function Caixa() {
   const agora = useAgora(60000);
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [aberta, setAberta] = useState<string | null>(null);
+  const [aba, setAba] = useState<'anotacoes' | 'tarefas'>('anotacoes');
 
   if (!pronto || !agora) return <main className="carregando" />;
 
   const caixa = dados.caixa;
   const paraTriar = caixa.filter((a) => !a.esforco || !a.importancia).length;
   const visiveis = caixa.filter((a) => passaNoFiltro(a, filtro));
+  const tarefasPendentes = dados.itens.filter((it) => it.tipo === 'tarefa' && !it.feita).length;
 
   const apagar = (a: Anotacao) => {
     if (!confirm('Apagar esta anotação?')) return;
@@ -45,12 +48,30 @@ export default function Caixa() {
     <main className="tela">
       <div className="linha-topo">
         <h1 className="titulo-tela">Caixa de entrada</h1>
-        <span className="etiqueta" style={{ background: 'var(--aqua)' }}>
-          {caixa.length} {caixa.length === 1 ? 'anotação' : 'anotações'}
-        </span>
       </div>
 
-      {caixa.length === 0 ? (
+      <div className="alternador" role="group" aria-label="Ver">
+        <button
+          className={aba === 'anotacoes' ? 'on' : ''}
+          style={aba === 'anotacoes' ? { background: 'var(--aqua)' } : undefined}
+          aria-pressed={aba === 'anotacoes'}
+          onClick={() => setAba('anotacoes')}
+        >
+          Anotações ({caixa.length})
+        </button>
+        <button
+          className={aba === 'tarefas' ? 'on' : ''}
+          style={aba === 'tarefas' ? { background: 'var(--lotus)' } : undefined}
+          aria-pressed={aba === 'tarefas'}
+          onClick={() => setAba('tarefas')}
+        >
+          Tarefas ({tarefasPendentes})
+        </button>
+      </div>
+
+      {aba === 'tarefas' ? (
+        <ListaTarefas agora={agora} />
+      ) : caixa.length === 0 ? (
         <p className="vazio">
           Sua caixa está vazia. Toque no + e escolha <strong>Anotar rápido</strong> para jogar aqui o que estiver na sua cabeça.
         </p>

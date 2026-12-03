@@ -308,3 +308,15 @@ textarea.entrada { height: auto; padding: 12px 14px; font-weight: 600; resize: v
 .resultado { border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
 .resultado small { font-size: 12px; font-weight: 700; color: var(--suave); }
 .resultado strong { font-size: 16px; font-weight: 800; }
+
+/* Semana clicável */
+button.dia { font: inherit; color: inherit; padding: 0; cursor: pointer; background: transparent; }
+button.dia.passado { background: var(--cinza); color: var(--suave); }
+button.dia.hoje { background: var(--lirio); }
+.dia.escolhido { border: 2px solid var(--tinta); }
+.dia .pontos { display: flex; gap: 3px; height: 6px; }
+.dia .ponto.marcado { background: var(--rosa-forte); }
+.seta-dia {
+  width: 32px; height: 32px; border-radius: 10px; border: none; background: var(--cinza);
+  font-size: 18px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center;
+}

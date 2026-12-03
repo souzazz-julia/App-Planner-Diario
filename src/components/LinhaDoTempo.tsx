@@ -11,13 +11,23 @@ function prazoTexto(iso: string) {
   return `Prazo: ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-export default function LinhaDoTempo({ itens, agoraMin }: { itens: Item[]; agoraMin: number }) {
+export default function LinhaDoTempo({
+  itens,
+  agoraMin,
+  mostrarAgora = true,
+  textoVazio = 'Nada marcado para hoje. Toque no + para criar uma tarefa ou evento.',
+}: {
+  itens: Item[];
+  agoraMin: number;
+  mostrarAgora?: boolean;
+  textoVazio?: string;
+}) {
   const { atualizar } = usePlanner();
   const router = useRouter();
   const [aberto, setAberto] = useState<string | null>(null);
 
   if (itens.length === 0) {
-    return <p className="vazio">Nada marcado para hoje. Toque no + para criar uma tarefa ou evento.</p>;
+    return <p className="vazio">{textoVazio}</p>;
   }
 
   const ordenados = [...itens].sort((a, b) => paraMinutos(a.inicio) - paraMinutos(b.inicio));
@@ -100,7 +110,7 @@ export default function LinhaDoTempo({ itens, agoraMin }: { itens: Item[]; agora
 
   return (
     <div className="linha-tempo">
-      {[...blocos.slice(0, posAgora), marcador, ...blocos.slice(posAgora)]}
+      {mostrarAgora ? [...blocos.slice(0, posAgora), marcador, ...blocos.slice(posAgora)] : blocos}
     </div>
   );
 }

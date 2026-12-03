@@ -1,16 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import LinhaDoTempo from '@/components/LinhaDoTempo';
 import { IconeCeu, IconeCheck, IconeDesfazer, IconeRelogio, IconeSino } from '@/components/Icones';
 import {
-  DIAS_CURTOS, dataPorExtenso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
+  DIAS_CURTOS, dataPorExtenso, deIso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
 } from '@/lib/datas';
 import { useAgora, usePlanner } from '@/lib/store';
 
 export default function Hoje() {
   const { dados, pronto, atualizar } = usePlanner();
   const agora = useAgora();
+  // Dia escolhido na semana (null = hoje)
+  const [diaEscolhido, setDiaEscolhido] = useState<string | null>(null);
 
   if (!pronto || !agora) return <main className="carregando" />;
 
@@ -39,16 +42,35 @@ export default function Hoje() {
       return { ...d, remedios: { ...d.remedios, [hoje]: lista } };
     });
 
-  // Semana
-  const semana = diasDaSemana(agora);
+  // Dia escolhido e a semana dele
+  const diaVisto = diaEscolhido ?? hoje;
+  const dataVista = deIso(diaVisto);
+  const semana = diasDaSemana(dataVista);
+  const vendoHoje = diaVisto === hoje;
+  const mudarDia = (dias: number) => {
+    const iso = isoDia(new Date(dataVista.getFullYear(), dataVista.getMonth(), dataVista.getDate() + dias));
+    setDiaEscolhido(iso === hoje ? null : iso);
+  };
+  const amanha = isoDia(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1));
+  const ontem = isoDia(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 1));
+  const tituloDia = vendoHoje
+    ? 'Seu dia'
+    : diaVisto === amanha
+      ? 'Amanhã'
+      : diaVisto === ontem
+        ? 'Ontem'
+        : dataPorExtenso(dataVista).replace(/^./, (c) => c.toUpperCase());
+  const itensDia = dados.itens.filter((it) => it.dia === diaVisto);
+  const tarefasDia = itensDia.filter((it) => it.tipo === 'tarefa');
+  const feitasDia = tarefasDia.filter((it) => it.feita).length;
+  // Dias passados: tudo já aconteceu. Dias futuros: nada aconteceu ainda.
+  const minutoReferencia = vendoHoje ? agoraMin : diaVisto < hoje ? 1440 : -1;
 
   // Itens de hoje e o próximo
   const itensHoje = dados.itens.filter((it) => it.dia === hoje);
   const proximo = [...itensHoje]
     .filter((it) => paraMinutos(it.inicio) > agoraMin && !(it.tipo === 'tarefa' && it.feita))
     .sort((a, b) => paraMinutos(a.inicio) - paraMinutos(b.inicio))[0];
-  const tarefas = itensHoje.filter((it) => it.tipo === 'tarefa');
-  const feitas = tarefas.filter((it) => it.feita).length;
 
   // Copo: área interna vai de y=4 a y=105 (101 de altura)
   const alturaAgua = Math.round(101 * nivel);
@@ -83,12 +105,24 @@ export default function Hoje() {
           const iso = isoDia(d);
           const estado = iso < hoje ? 'passado' : iso === hoje ? 'hoje' : 'futuro';
           const bateuMeta = (dados.agua[iso] ?? []).reduce((s, v) => s + v, 0) >= meta;
+          const temAlgo = dados.itens.some((it) => it.dia === iso);
+          const escolhido = iso === diaVisto;
           return (
-            <div key={iso} className={`dia ${estado}`} aria-current={estado === 'hoje' ? 'date' : undefined}>
+            <button
+              key={iso}
+              className={`dia ${estado}${escolhido ? ' escolhido' : ''}`}
+              aria-current={estado === 'hoje' ? 'date' : undefined}
+              aria-pressed={escolhido}
+              aria-label={`${dataPorExtenso(d)}${temAlgo ? ', tem algo marcado' : ''}`}
+              onClick={() => setDiaEscolhido(iso === hoje ? null : iso)}
+            >
               <span className="sigla">{DIAS_CURTOS[i]}</span>
               <span className="numero">{d.getDate()}</span>
-              {estado === 'passado' && bateuMeta && <span className="ponto" title="Meta de água batida" />}
-            </div>
+              <span className="pontos">
+                {temAlgo && <span className="ponto marcado" />}
+                {estado === 'passado' && bateuMeta && <span className="ponto" />}
+              </span>
+            </button>
           );
         })}
       </div>
@@ -155,10 +189,26 @@ export default function Hoje() {
 
       <section className="card-branco" aria-labelledby="titulo-dia">
         <div className="cabecalho-card">
-          <h2 id="titulo-dia" style={{ fontSize: 15 }}>Seu dia</h2>
-          {tarefas.length > 0 && <span className="texto-suave">{feitas} de {tarefas.length} tarefas feitas</span>}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <button className="seta-dia" aria-label="Dia anterior" onClick={() => mudarDia(-1)}>‹</button>
+            <h2 id="titulo-dia" style={{ fontSize: 15 }}>{tituloDia}</h2>
+            <button className="seta-dia" aria-label="Próximo dia" onClick={() => mudarDia(1)}>›</button>
+          </div>
+          {!vendoHoje ? (
+            <button className="ficha" style={{ height: 32 }} onClick={() => setDiaEscolhido(null)}>Voltar para hoje</button>
+          ) : (
+            tarefasDia.length > 0 && <span className="texto-suave">{feitasDia} de {tarefasDia.length} feitas</span>
+          )}
         </div>
-        <LinhaDoTempo itens={itensHoje} agoraMin={agoraMin} />
+        {!vendoHoje && tarefasDia.length > 0 && (
+          <span className="texto-suave" style={{ marginTop: -6 }}>{feitasDia} de {tarefasDia.length} tarefas feitas</span>
+        )}
+        <LinhaDoTempo
+          itens={itensDia}
+          agoraMin={minutoReferencia}
+          mostrarAgora={vendoHoje}
+          textoVazio={vendoHoje ? undefined : 'Nada marcado para este dia. Toque no + para criar uma tarefa ou evento.'}
+        />
       </section>
     </main>
   );
