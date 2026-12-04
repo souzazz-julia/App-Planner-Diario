@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import SecaoNotificacoes from '@/components/SecaoNotificacoes';
 import { IconeLixo, IconeMais, IconeSino } from '@/components/Icones';
 import { resumoDias, tituloLembrete } from '@/lib/lembretes';
 import { formatarLitros } from '@/lib/datas';
@@ -45,6 +46,8 @@ export default function Ajustes() {
       <div className="linha-topo">
         <h1 className="titulo-tela">Ajustes</h1>
       </div>
+
+      <SecaoNotificacoes />
 
       <section className="card-branco">
         <label className="campo">

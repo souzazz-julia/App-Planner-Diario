@@ -15,7 +15,8 @@ Os métodos e apps que testei exigiam que eu cuidasse do sistema (revisar lista,
 - **Caixa de entrada:** aba Tarefas com todas as tarefas de todos os dias (atrasadas primeiro); aba Anotações com anotar rápido pelo + (sem data nem horário) e ver tudo separado por cor: Para triar, Faz logo, Agendar na semana, Lote de rapidinhas, Quebrar em passos e Repensar, com filtros para ver só as rapidinhas ou só as pesadas
 - **Triagem:** uma anotação por vez, respondendo quanto esforço e quão importante; o app mostra para onde ela vai
 - **Histórico:** água por semana e por mês, média diária e dias com a meta batida
-- **Lembretes:** lista dos próximos alertas (notificações no celular chegam na próxima versão)
+- **Notificações no celular:** alertas de tarefas e eventos e lembretes de água e remédios chegam no iPhone mesmo com o app fechado (Web Push + Cron do Supabase; detalhes em `docs/notificacoes.md`)
+- **Lembretes:** lista dos próximos alertas
 - **Ajustes:** seu nome (usado na saudação), meta de água, quantidades dos botões de água, nomes dos remédios e lembretes de água e remédios (horário e dias da semana)
 
 Os dados ficam salvos no próprio aparelho por enquanto.
@@ -23,7 +24,6 @@ Os dados ficam salvos no próprio aparelho por enquanto.
 ## Próximos passos
 
 - Salvar os dados no Supabase (sincronizar celular e computador)
-- Notificações no iPhone (Web Push)
 - Resumo semanal com IA
 - Caixa de entrada: anotação de "Faz logo" virar tarefa de hoje com um toque
 - Tela de remédios com mais informações e os lembretes de remédio no mesmo lugar
@@ -32,7 +32,7 @@ Os dados ficam salvos no próprio aparelho por enquanto.
 
 ## Tecnologias
 
-Next.js (App Router) + TypeScript, como PWA. Hospedagem na Vercel.
+Next.js (App Router) + TypeScript, como PWA. Hospedagem na Vercel. Notificações com Web Push (`web-push`) e Supabase (Postgres + Cron).
 
 ## Rodar localmente
 

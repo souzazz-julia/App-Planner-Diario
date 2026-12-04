@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { PlannerProvider } from '@/lib/store';
 import BarraNavegacao from '@/components/BarraNavegacao';
+import SincronizarAvisos from '@/components/SincronizarAvisos';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <PlannerProvider>
           {children}
           <BarraNavegacao />
+          <SincronizarAvisos />
         </PlannerProvider>
       </body>
     </html>
