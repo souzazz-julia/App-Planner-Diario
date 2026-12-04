@@ -110,10 +110,12 @@ export default function Triagem() {
               </div>
             </div>
 
-            <div className="resultado" style={{ background: destino.q === 'triar' ? 'var(--cinza)' : destino.cor }} aria-live="polite">
-              <small>Vai para</small>
-              <strong>{destino.q === 'triar' ? 'Responda as duas perguntas' : destino.titulo}</strong>
-            </div>
+            {destino.q !== 'triar' && (
+              <div className="resultado" style={{ background: destino.cor }} aria-live="polite">
+                <small>Vai para</small>
+                <strong>{destino.titulo}</strong>
+              </div>
+            )}
           </>
         ) : (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, textAlign: 'center', paddingTop: 60 }}>
