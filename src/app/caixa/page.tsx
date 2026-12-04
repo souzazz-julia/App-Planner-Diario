@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { IconeLixo } from '@/components/Icones';
 import ListaTarefas from '@/components/ListaTarefas';
+import { isoDia } from '@/lib/datas';
+import { itensDoDia, repete } from '@/lib/ocorrencias';
 import { ESFORCOS, GRUPOS, IMPORTANCIAS, grupoDe, haQuanto } from '@/lib/caixa';
 import { type Anotacao, useAgora, usePlanner } from '@/lib/store';
 
@@ -35,7 +37,9 @@ export default function Caixa() {
   const caixa = dados.caixa;
   const paraTriar = caixa.filter((a) => !a.esforco || !a.importancia).length;
   const visiveis = caixa.filter((a) => passaNoFiltro(a, filtro));
-  const tarefasPendentes = dados.itens.filter((it) => it.tipo === 'tarefa' && !it.feita).length;
+  const tarefasPendentes =
+    dados.itens.filter((it) => it.tipo === 'tarefa' && !repete(it) && !it.feita).length +
+    itensDoDia(dados.itens.filter((it) => it.tipo === 'tarefa' && repete(it)), isoDia(agora)).filter((it) => !it.feita).length;
 
   const apagar = (a: Anotacao) => {
     if (!confirm('Apagar esta anotação?')) return;

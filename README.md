@@ -10,6 +10,7 @@ Os métodos e apps que testei exigiam que eu cuidasse do sistema (revisar lista,
 
 - **Hoje:** saudação que muda com o horário (sol de dia, lua à noite), semana atual, água com copo enchendo, check dos remédios, linha do tempo do dia com o traço "agora" se movendo sozinho, check nas tarefas e notas que abrem ao tocar no card
 - **Criar e editar:** tarefa ou evento com título, cor, dia, horário, duração, alertas, prazo (tarefas) e notas
+- **Repetir:** tarefas e eventos que se repetem em dias da semana (trabalho, faculdade, tirar o lixo); cada dia tem o próprio check, e dá para apagar só um dia ou todos
 - **Semana clicável:** toque num dia (ou use as setas) para ver a linha do tempo de outro dia; dias com evento ganham uma bolinha rosa
 - **Caixa de entrada:** aba Tarefas com todas as tarefas de todos os dias (atrasadas primeiro); aba Anotações com anotar rápido pelo + (sem data nem horário) e ver tudo separado por cor: Para triar, Faz logo, Agendar na semana, Lote de rapidinhas, Quebrar em passos e Repensar, com filtros para ver só as rapidinhas ou só as pesadas
 - **Triagem:** uma anotação por vez, respondendo quanto esforço e quão importante; o app mostra para onde ela vai

@@ -2,6 +2,7 @@
 
 import { deIso, isoDia, paraHora, paraMinutos } from '@/lib/datas';
 import { tituloLembrete } from '@/lib/lembretes';
+import { itensDoDia } from '@/lib/ocorrencias';
 import { useAgora, usePlanner } from '@/lib/store';
 
 const ROTULO: Record<number, string> = { 0: 'na hora', 5: '5 min antes', 15: '15 min antes', 60: '1h antes', 1440: '1 dia antes' };
@@ -15,7 +16,11 @@ export default function Lembretes() {
   // Cada alerta vira um horário exato; mostra os das próximas 48h
   const agoraMs = agora.getTime();
   const limite = agoraMs + 48 * 3600 * 1000;
-  const proximos = dados.itens
+  // Itens de hoje até 3 dias pra frente (inclui os que se repetem; alerta "1 dia antes" cai no dia anterior)
+  const ocorrencias = [0, 1, 2, 3].flatMap((soma) =>
+    itensDoDia(dados.itens, isoDia(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + soma))),
+  );
+  const proximos = ocorrencias
     .flatMap((it) =>
       it.alertas.map((min) => {
         const inicio = deIso(it.dia);
@@ -25,7 +30,7 @@ export default function Lembretes() {
     )
     .filter((a) => a.quando.getTime() >= agoraMs && a.quando.getTime() <= limite && !(a.it.tipo === 'tarefa' && a.it.feita))
     .map(({ it, min, quando }) => ({
-      chave: `${it.id}-${min}`,
+      chave: `${it.id}-${it.dia}-${min}`,
       quando,
       titulo: it.titulo,
       detalhe: `${ROTULO[min] ?? `${min} min antes`} (começa ${it.inicio})`,

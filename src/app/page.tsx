@@ -7,6 +7,7 @@ import { IconeCeu, IconeCheck, IconeDesfazer, IconeRelogio, IconeSino } from '@/
 import {
   DIAS_CURTOS, dataCurta, dataPorExtenso, deIso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
 } from '@/lib/datas';
+import { itensDoDia, repete } from '@/lib/ocorrencias';
 import { useAgora, usePlanner } from '@/lib/store';
 
 export default function Hoje() {
@@ -63,14 +64,14 @@ export default function Hoje() {
       : diaVisto === ontem
         ? 'Ontem'
         : dataCurta(dataVista);
-  const itensDia = dados.itens.filter((it) => it.dia === diaVisto);
+  const itensDia = itensDoDia(dados.itens, diaVisto);
   const tarefasDia = itensDia.filter((it) => it.tipo === 'tarefa');
   const feitasDia = tarefasDia.filter((it) => it.feita).length;
   // Dias passados: tudo já aconteceu. Dias futuros: nada aconteceu ainda.
   const minutoReferencia = vendoHoje ? agoraMin : diaVisto < hoje ? 1440 : -1;
 
   // Itens de hoje e o próximo
-  const itensHoje = dados.itens.filter((it) => it.dia === hoje);
+  const itensHoje = itensDoDia(dados.itens, hoje);
   const proximo = [...itensHoje]
     .filter((it) => paraMinutos(it.inicio) > agoraMin && !(it.tipo === 'tarefa' && it.feita))
     .sort((a, b) => paraMinutos(a.inicio) - paraMinutos(b.inicio))[0];
@@ -108,7 +109,8 @@ export default function Hoje() {
           const iso = isoDia(d);
           const estado = iso < hoje ? 'passado' : iso === hoje ? 'hoje' : 'futuro';
           const bateuMeta = (dados.agua[iso] ?? []).reduce((s, v) => s + v, 0) >= meta;
-          const temEvento = dados.itens.some((it) => it.dia === iso && it.tipo === 'evento');
+          // Eventos que se repetem (trabalho, faculdade) não ganham bolinha, senão ela aparece todo dia
+          const temEvento = dados.itens.some((it) => it.tipo === 'evento' && !repete(it) && it.dia === iso);
           const escolhido = iso === diaVisto;
           return (
             <button

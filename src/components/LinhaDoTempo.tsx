@@ -3,8 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { deIso, formatarDuracao, paraMinutos } from '@/lib/datas';
+import { alternarFeita, apagarSoUmDia, repete, resumoRepeticao } from '@/lib/ocorrencias';
 import { type Item, usePlanner } from '@/lib/store';
-import { IconeCalendario, IconeCheck, IconeLapis, IconeLixo, IconeNota, IconePrazo } from './Icones';
+import { IconeCalendario, IconeCheck, IconeLapis, IconeLixo, IconeNota, IconePrazo, IconeRepetir } from './Icones';
 
 function prazoTexto(iso: string) {
   const d = deIso(iso);
@@ -25,6 +26,7 @@ export default function LinhaDoTempo({
   const { atualizar } = usePlanner();
   const router = useRouter();
   const [aberto, setAberto] = useState<string | null>(null);
+  const [apagando, setApagando] = useState<string | null>(null);
 
   if (itens.length === 0) {
     return <p className="vazio">{textoVazio}</p>;
@@ -35,12 +37,17 @@ export default function LinhaDoTempo({
   let posAgora = ordenados.findIndex((it) => paraMinutos(it.fim) > agoraMin);
   if (posAgora < 0) posAgora = ordenados.length;
 
-  const alternarFeita = (id: string) =>
-    atualizar((d) => ({ ...d, itens: d.itens.map((it) => (it.id === id ? { ...it, feita: !it.feita } : it)) }));
+  // "it.dia" é o dia mostrado (nos itens que se repetem, é o dia daquela ocorrência)
+  const marcarFeita = (it: Item) => atualizar((d) => alternarFeita(d, it.id, it.dia));
 
-  const apagar = (it: Item) => {
-    if (!confirm(`Apagar "${it.titulo}"?`)) return;
+  const apagarTudo = (it: Item) => {
+    if (!repete(it) && !confirm(`Apagar "${it.titulo}"?`)) return;
     atualizar((d) => ({ ...d, itens: d.itens.filter((x) => x.id !== it.id) }));
+    setApagando(null);
+  };
+  const apagarDia = (it: Item) => {
+    atualizar((d) => apagarSoUmDia(d, it.id, it.dia));
+    setApagando(null);
   };
 
   const blocos = ordenados.map((it) => {
@@ -64,6 +71,7 @@ export default function LinhaDoTempo({
               <span className="bloco-titulo">
                 {!tarefa && <IconeCalendario />}
                 {it.titulo}
+                {repete(it) && <IconeRepetir />}
                 {it.notas && <IconeNota />}
               </span>
               <span className="bloco-sub">
@@ -80,7 +88,7 @@ export default function LinhaDoTempo({
                 className="check"
                 aria-pressed={it.feita}
                 aria-label={it.feita ? `Desmarcar ${it.titulo}` : `Marcar como feita: ${it.titulo}`}
-                onClick={() => alternarFeita(it.id)}
+                onClick={() => marcarFeita(it)}
               >
                 <span className={it.feita ? 'on' : ''}>{it.feita && <IconeCheck />}</span>
               </button>
@@ -89,10 +97,19 @@ export default function LinhaDoTempo({
           {abrir && (
             <div className="detalhes">
               {it.notas && <div className="nota">{it.notas}</div>}
-              <div className="acoes">
-                <button className="acao" onClick={() => router.push(`/novo?id=${it.id}&n=${Date.now()}`)}><IconeLapis /> Editar</button>
-                <button className="acao" onClick={() => apagar(it)}><IconeLixo /> Apagar</button>
-              </div>
+              {repete(it) && <span className="bloco-sub">Repete: {resumoRepeticao(it.repetir!)}</span>}
+              {apagando === it.id ? (
+                <div className="acoes" style={{ flexWrap: 'wrap' }}>
+                  <button className="acao" onClick={() => apagarDia(it)}>Só este dia</button>
+                  <button className="acao" onClick={() => apagarTudo(it)}>Todos os dias</button>
+                  <button className="acao" onClick={() => setApagando(null)}>Cancelar</button>
+                </div>
+              ) : (
+                <div className="acoes">
+                  <button className="acao" onClick={() => router.push(`/novo?id=${it.id}&n=${Date.now()}`)}><IconeLapis /> Editar</button>
+                  <button className="acao" onClick={() => (repete(it) ? setApagando(it.id) : apagarTudo(it))}><IconeLixo /> Apagar</button>
+                </div>
+              )}
             </div>
           )}
         </div>

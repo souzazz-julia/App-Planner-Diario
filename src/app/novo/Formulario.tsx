@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { IconeFechar, IconeSino } from '@/components/Icones';
-import { formatarDuracao, isoDia, paraHora, paraMinutos } from '@/lib/datas';
+import { DIAS_CURTOS, DIAS_LONGOS, deIso, formatarDuracao, isoDia, paraHora, paraMinutos } from '@/lib/datas';
+import { resumoRepeticao } from '@/lib/ocorrencias';
 import { type Item, type Tipo, novoId, usePlanner } from '@/lib/store';
 
 const CORES = [
@@ -61,6 +62,8 @@ function FormularioCarregado({
   const [temPrazo, setTemPrazo] = useState(!!existente?.prazo);
   const [prazo, setPrazo] = useState(existente?.prazo ?? isoDia(new Date()));
   const [notas, setNotas] = useState(existente?.notas ?? '');
+  const [repetir, setRepetir] = useState<number[]>(existente?.repetir ?? []);
+  const repete = repetir.length > 0;
 
   const duracao = paraMinutos(fim) - paraMinutos(inicio);
   const tarefa = tipo === 'tarefa';
@@ -82,7 +85,10 @@ function FormularioCarregado({
       alertas,
       prazo: tarefa && temPrazo ? prazo : null,
       notas: notas.trim(),
-      feita: tarefa ? existente?.feita ?? false : false,
+      feita: tarefa && !repete ? existente?.feita ?? false : false,
+      repetir: repete ? repetir : null,
+      feitasEm: repete ? existente?.feitasEm ?? [] : [],
+      excecoes: repete ? existente?.excecoes ?? [] : [],
     };
     atualizar((d) => ({
       ...d,
@@ -142,7 +148,7 @@ function FormularioCarregado({
 
         <section className="card-branco">
           <label className="campo">
-            <span>Dia</span>
+            <span>{repete ? 'Começa em' : 'Dia'}</span>
             <input type="date" className="entrada menor" value={dia} onChange={(e) => setDia(e.target.value)} />
           </label>
           <div className="duas-colunas">
@@ -176,6 +182,57 @@ function FormularioCarregado({
               ))}
             </div>
           </div>
+        </section>
+
+        <section className="card-branco" style={{ gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <span className="rotulo" style={{ display: 'block' }}>Repetir</span>
+              <span className="texto-suave" style={{ fontWeight: 600 }}>
+                {repete ? resumoRepeticao(repetir) : 'Acontece só uma vez'}
+              </span>
+            </div>
+            <button
+              role="switch"
+              aria-checked={repete}
+              aria-label="Repetir"
+              className={`interruptor${repete ? ' on' : ''}`}
+              onClick={() => setRepetir(repete ? [] : [deIso(dia).getDay()])}
+            >
+              <span />
+            </button>
+          </div>
+          {repete && (
+            <>
+              <div className="semana" style={{ gap: 6 }}>
+                {DIAS_CURTOS.map((sigla, d) => {
+                  const on = repetir.includes(d);
+                  return (
+                    <button
+                      key={d}
+                      className="dia"
+                      style={{ height: 44, background: on ? 'var(--lirio)' : '#FFFFFF', borderColor: on ? 'var(--tinta)' : 'var(--borda)' }}
+                      aria-pressed={on}
+                      aria-label={DIAS_LONGOS[d]}
+                      onClick={() =>
+                        setRepetir((r) => {
+                          const novo = r.includes(d) ? r.filter((x) => x !== d) : [...r, d].sort((a, b) => a - b);
+                          return novo.length ? novo : r; // pelo menos um dia
+                        })
+                      }
+                    >
+                      <span className="numero" style={{ fontSize: 15 }}>{sigla}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="fichas">
+                <button className="ficha" onClick={() => setRepetir([0, 1, 2, 3, 4, 5, 6])}>Todo dia</button>
+                <button className="ficha" onClick={() => setRepetir([1, 2, 3, 4, 5])}>Seg a sex</button>
+                <button className="ficha" onClick={() => setRepetir([0, 6])}>Fim de semana</button>
+              </div>
+            </>
+          )}
         </section>
 
         <section className="card-branco" style={{ gap: 10 }}>

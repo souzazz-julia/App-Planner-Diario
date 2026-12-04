@@ -18,7 +18,10 @@ export interface Item {
   alertas: number[]; // minutos antes: 0 = na hora
   prazo: string | null; // só tarefas
   notas: string;
-  feita: boolean; // só tarefas
+  feita: boolean; // só tarefas (as que não se repetem)
+  repetir?: number[] | null; // dias da semana em que se repete (0 = domingo); vazio/null = não repete
+  feitasEm?: string[]; // tarefas que se repetem: dias em que foi feita
+  excecoes?: string[]; // dias em que essa repetição foi apagada
 }
 
 export interface Lembrete {
