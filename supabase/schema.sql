@@ -21,3 +21,7 @@ create index if not exists notificacoes_pendentes on public.notificacoes (enviad
 -- Segurança: ninguém acessa pelo navegador; só o servidor do app (com a chave secreta).
 alter table public.dispositivos enable row level security;
 alter table public.notificacoes enable row level security;
+
+-- Garante que o servidor (chave secreta) consegue ler e escrever nas tabelas.
+grant all on table public.dispositivos, public.notificacoes to service_role;
+grant usage, select on sequence public.notificacoes_id_seq to service_role;

@@ -27,7 +27,10 @@ export async function supabase(caminho: string, init: RequestInit = {}) {
   if (!resposta.ok) {
     const texto = await resposta.text();
     if (resposta.status === 401 || resposta.status === 403) {
-      throw new Error('O Supabase recusou a chave. Confira a variável SUPABASE_SECRET_KEY (precisa ser a secret, sb_secret_...).');
+      const inicio = CHAVE_SUPABASE.slice(0, 10);
+      throw new Error(
+        `O Supabase recusou o acesso (${resposta.status}). Chave começa com "${inicio}..." e tem ${CHAVE_SUPABASE.length} caracteres. Resposta: ${texto.slice(0, 160)}`,
+      );
     }
     if (texto.includes('PGRST205') || texto.includes('does not exist') || texto.includes('Could not find the table')) {
       throw new Error('As tabelas não existem no Supabase. Rode o arquivo supabase/schema.sql no SQL Editor.');
