@@ -18,24 +18,11 @@ export async function supabase(caminho: string, init: RequestInit = {}) {
   };
   // Chaves antigas (JWT) também precisam do cabeçalho Authorization
   if (CHAVE_SUPABASE.startsWith('eyJ')) headers.Authorization = `Bearer ${CHAVE_SUPABASE}`;
-  let resposta: Response;
-  try {
-    resposta = await fetch(`${URL_SUPABASE}/rest/v1/${caminho}`, { ...init, headers, cache: 'no-store' });
-  } catch {
-    throw new Error('Não consegui falar com o Supabase. Confira a variável SUPABASE_URL na Vercel.');
-  }
+  const resposta = await fetch(`${URL_SUPABASE}/rest/v1/${caminho}`, { ...init, headers, cache: 'no-store' });
   if (!resposta.ok) {
-    const texto = await resposta.text();
-    if (resposta.status === 401 || resposta.status === 403) {
-      const inicio = CHAVE_SUPABASE.slice(0, 10);
-      throw new Error(
-        `O Supabase recusou o acesso (${resposta.status}). Chave começa com "${inicio}..." e tem ${CHAVE_SUPABASE.length} caracteres. Resposta: ${texto.slice(0, 160)}`,
-      );
-    }
-    if (texto.includes('PGRST205') || texto.includes('does not exist') || texto.includes('Could not find the table')) {
-      throw new Error('As tabelas não existem no Supabase. Rode o arquivo supabase/schema.sql no SQL Editor.');
-    }
-    throw new Error(`Supabase respondeu ${resposta.status}: ${texto.slice(0, 200)}`);
+    // Detalhes ficam só no log da Vercel; o app mostra uma mensagem simples
+    console.error(`Supabase ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
+    throw new Error('Não foi possível salvar no servidor. Tente de novo daqui a pouco.');
   }
   const texto = await resposta.text();
   return texto ? JSON.parse(texto) : null;
@@ -54,9 +41,8 @@ function prepararVapid() {
 
 /** Resposta de erro em JSON, para o app mostrar o motivo. */
 export function respostaDeErro(erro: unknown) {
-  const mensagem = erro instanceof Error ? erro.message : 'Erro desconhecido';
-  console.error(mensagem);
-  return Response.json({ erro: mensagem }, { status: 500 });
+  console.error(erro);
+  return Response.json({ erro: 'Não foi possível salvar no servidor. Tente de novo daqui a pouco.' }, { status: 500 });
 }
 
 /** Envia uma notificação. Devolve false se a inscrição não vale mais (app desinstalado, permissão tirada). */
