@@ -146,5 +146,8 @@ export async function enviarTeste(): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ dispositivo: idDoDispositivo() }),
   });
-  if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
+  if (!resposta.ok) {
+    const { erro } = await resposta.json().catch(() => ({ erro: '' }));
+    throw new Error(erro || `Erro ${resposta.status}`);
+  }
 }

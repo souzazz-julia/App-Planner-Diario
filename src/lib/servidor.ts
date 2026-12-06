@@ -1,8 +1,9 @@
 // Só roda no servidor (rotas de API). Fala com o Supabase e envia as notificações.
 import { type PushSubscription, sendNotification, setVapidDetails } from 'web-push';
 
-const URL_SUPABASE = process.env.SUPABASE_URL ?? '';
-const CHAVE_SUPABASE = process.env.SUPABASE_SECRET_KEY ?? '';
+// Aceita a URL com barra no final ou com /rest/v1 colado por engano
+const URL_SUPABASE = (process.env.SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+const CHAVE_SUPABASE = (process.env.SUPABASE_SECRET_KEY ?? '').trim();
 
 export function configurado(): boolean {
   return !!(URL_SUPABASE && CHAVE_SUPABASE && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
@@ -17,8 +18,22 @@ export async function supabase(caminho: string, init: RequestInit = {}) {
   };
   // Chaves antigas (JWT) também precisam do cabeçalho Authorization
   if (CHAVE_SUPABASE.startsWith('eyJ')) headers.Authorization = `Bearer ${CHAVE_SUPABASE}`;
-  const resposta = await fetch(`${URL_SUPABASE}/rest/v1/${caminho}`, { ...init, headers, cache: 'no-store' });
-  if (!resposta.ok) throw new Error(`Supabase ${resposta.status}: ${await resposta.text()}`);
+  let resposta: Response;
+  try {
+    resposta = await fetch(`${URL_SUPABASE}/rest/v1/${caminho}`, { ...init, headers, cache: 'no-store' });
+  } catch {
+    throw new Error('Não consegui falar com o Supabase. Confira a variável SUPABASE_URL na Vercel.');
+  }
+  if (!resposta.ok) {
+    const texto = await resposta.text();
+    if (resposta.status === 401 || resposta.status === 403) {
+      throw new Error('O Supabase recusou a chave. Confira a variável SUPABASE_SECRET_KEY (precisa ser a secret, sb_secret_...).');
+    }
+    if (texto.includes('PGRST205') || texto.includes('does not exist') || texto.includes('Could not find the table')) {
+      throw new Error('As tabelas não existem no Supabase. Rode o arquivo supabase/schema.sql no SQL Editor.');
+    }
+    throw new Error(`Supabase respondeu ${resposta.status}: ${texto.slice(0, 200)}`);
+  }
   const texto = await resposta.text();
   return texto ? JSON.parse(texto) : null;
 }
@@ -32,6 +47,13 @@ function prepararVapid() {
     process.env.VAPID_PRIVATE_KEY!,
   );
   vapidPronto = true;
+}
+
+/** Resposta de erro em JSON, para o app mostrar o motivo. */
+export function respostaDeErro(erro: unknown) {
+  const mensagem = erro instanceof Error ? erro.message : 'Erro desconhecido';
+  console.error(mensagem);
+  return Response.json({ erro: mensagem }, { status: 500 });
 }
 
 /** Envia uma notificação. Devolve false se a inscrição não vale mais (app desinstalado, permissão tirada). */

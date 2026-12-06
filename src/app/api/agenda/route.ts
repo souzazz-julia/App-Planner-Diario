@@ -1,5 +1,5 @@
 // Recebe do aparelho a lista de avisos dos próximos dias e guarda no Supabase.
-import { configurado, idValido, supabase } from '@/lib/servidor';
+import { configurado, idValido, supabase, respostaDeErro } from '@/lib/servidor';
 
 const MAXIMO = 800;
 
@@ -10,6 +10,14 @@ interface Aviso {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await processar(request);
+  } catch (erro) {
+    return respostaDeErro(erro);
+  }
+}
+
+async function processar(request: Request) {
   if (!configurado()) return Response.json({ erro: 'Notificações ainda não configuradas no servidor' }, { status: 503 });
 
   let corpo: { dispositivo?: unknown; inscricao?: unknown; avisos?: unknown };

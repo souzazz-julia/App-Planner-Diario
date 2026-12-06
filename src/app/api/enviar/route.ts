@@ -1,6 +1,6 @@
 // Chamada a cada minuto pelo Cron do Supabase: envia os avisos que chegaram na hora.
 import type { PushSubscription } from 'web-push';
-import { configurado, enviarPush, supabase } from '@/lib/servidor';
+import { configurado, enviarPush, supabase, respostaDeErro } from '@/lib/servidor';
 
 interface Linha {
   id: number;
@@ -11,6 +11,14 @@ interface Linha {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await processar(request);
+  } catch (erro) {
+    return respostaDeErro(erro);
+  }
+}
+
+async function processar(request: Request) {
   const segredo = process.env.CRON_SECRET;
   if (!segredo || request.headers.get('authorization') !== `Bearer ${segredo}`) {
     return Response.json({ erro: 'Não autorizado' }, { status: 401 });
