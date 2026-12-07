@@ -399,3 +399,4 @@ button.dia.hoje { background: var(--lirio); }
   color: var(--rosa-forte); font-size: 15px; font-weight: 800;
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
+.botao-sortear:disabled { opacity: 0.5; }

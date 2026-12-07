@@ -101,3 +101,6 @@ export const IconeClaquete = ({ tamanho = 22, espessura = 2 }: P) => (
 export const IconeDado = ({ tamanho = 20, espessura = 2 }: P) => (
   <svg {...base(tamanho, espessura)}><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01" strokeWidth={3.2} /></svg>
 );
+export const IconeLugar = ({ tamanho = 22, espessura = 2 }: P) => (
+  <svg {...base(tamanho, espessura)}><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+);

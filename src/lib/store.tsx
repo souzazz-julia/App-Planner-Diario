@@ -66,6 +66,17 @@ export interface Midia {
   nota: number; // 0 = sem nota; 1 a 5 corações
 }
 
+export type CustoPasseio = '' | 'gratis' | '$' | '$$' | '$$$';
+
+export interface Passeio {
+  id: string;
+  titulo: string;
+  lugar: string; // bairro, cidade... vazio = não sei ainda
+  custo: CustoPasseio; // vazio = não sei ainda
+  obs: string;
+  feito: boolean;
+}
+
 export interface Dados {
   ajustes: {
     nome: string;
@@ -80,6 +91,7 @@ export interface Dados {
   caixa: Anotacao[];
   compras: ItemCompra[];
   midias: Midia[];
+  passeios: Passeio[];
 }
 
 const CHAVE = 'planner-diario:v1';
@@ -93,6 +105,7 @@ const INICIAL: Dados = {
   caixa: [],
   compras: [],
   midias: [],
+  passeios: [],
 };
 
 function carregar(): Dados {
@@ -109,6 +122,7 @@ function carregar(): Dados {
       caixa: d.caixa ?? [],
       compras: d.compras ?? [],
       midias: d.midias ?? [],
+      passeios: d.passeios ?? [],
     };
   } catch {
     return INICIAL;

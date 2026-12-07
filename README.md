@@ -17,7 +17,7 @@ Os métodos e apps que testei exigiam que eu cuidasse do sistema (revisar lista,
 - **Histórico:** água por semana e por mês, média diária e dias com a meta batida
 - **Notificações no celular:** alertas de tarefas e eventos e lembretes de água e remédios chegam no iPhone mesmo com o app fechado (Web Push + Cron do Supabase; detalhes em `docs/notificacoes.md`)
 - **Lembretes:** lista dos próximos alertas
-- **Minhas listas:** atalhos na tela Hoje para listas do dia a dia. **Compras** (separada por lugar, com quantidade e carrinho) e **Mídia** (filmes e séries para ver, vendo e já vistos, com sorteio e nota)
+- **Minhas listas:** atalhos na tela Hoje para listas do dia a dia. **Compras** (separada por lugar, com quantidade e carrinho) , **Mídia** (filmes e séries para ver, vendo e já vistos, com sorteio e nota) e **Passeios** (quero ir e já fui, com lugar, custo e sorteio)
 - **Ajustes:** seu nome (usado na saudação), meta de água, quantidades dos botões de água, nomes dos remédios e lembretes de água e remédios (horário e dias da semana)
 
 Os dados ficam salvos no próprio aparelho por enquanto.
