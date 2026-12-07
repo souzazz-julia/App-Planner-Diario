@@ -24,4 +24,4 @@ export const LISTAS: Lista[] = [
   },
 ];
 
-export const LOCAIS_COMPRA = ['Mercado', 'Farmácia', 'Casa', 'Outros'];
+export const LOCAIS_COMPRA = ['Mercado', 'Farmácia', 'Casa', 'Fashion', 'Outros'];
