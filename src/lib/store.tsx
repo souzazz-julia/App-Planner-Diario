@@ -45,6 +45,14 @@ export interface Anotacao {
   feita?: string; // data e hora em ISO de quando foi concluída
 }
 
+export interface ItemCompra {
+  id: string;
+  texto: string;
+  qtd: string; // livre: "2", "1 kg"... vazio = sem quantidade
+  local: string; // Mercado, Farmácia...
+  feito: boolean; // já está no carrinho
+}
+
 export interface Dados {
   ajustes: {
     nome: string;
@@ -57,6 +65,7 @@ export interface Dados {
   itens: Item[];
   lembretes: Lembrete[];
   caixa: Anotacao[];
+  compras: ItemCompra[];
 }
 
 const CHAVE = 'planner-diario:v1';
@@ -68,6 +77,7 @@ const INICIAL: Dados = {
   itens: [],
   lembretes: [],
   caixa: [],
+  compras: [],
 };
 
 function carregar(): Dados {
@@ -82,6 +92,7 @@ function carregar(): Dados {
       itens: d.itens ?? [],
       lembretes: d.lembretes ?? [],
       caixa: d.caixa ?? [],
+      compras: d.compras ?? [],
     };
   } catch {
     return INICIAL;

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import LinhaDoTempo from '@/components/LinhaDoTempo';
+import MinhasListas from '@/components/MinhasListas';
 import { IconeCeu, IconeCheck, IconeDesfazer, IconeRelogio, IconeSino } from '@/components/Icones';
 import {
   DIAS_CURTOS, dataCurta, dataPorExtenso, deIso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
@@ -184,6 +185,8 @@ export default function Hoje() {
           </div>
         </section>
       </div>
+
+      <MinhasListas />
 
       <div className="a-seguir">
         <span className="icone"><IconeRelogio /></span>

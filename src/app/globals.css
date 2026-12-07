@@ -333,3 +333,39 @@ button.dia.hoje { background: var(--lirio); }
 .navegador-dia { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .navegador-dia h2 { font-size: 15px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
 .botao-hoje { height: 32px; padding: 0 12px; white-space: nowrap; flex-shrink: 0; }
+
+/* Minhas listas (tela Hoje) */
+.minhas-listas { display: flex; flex-direction: column; gap: 10px; }
+.minhas-listas h2 { margin: 0; font-size: 15px; font-weight: 800; }
+.trilho-listas {
+  display: flex; gap: 10px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.trilho-listas::-webkit-scrollbar { display: none; }
+.card-lista {
+  flex: 0 0 104px; height: 120px; border-radius: 20px; padding: 12px 10px; scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  text-decoration: none; color: var(--tinta); text-align: center;
+}
+.card-lista .bola { width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center; }
+.card-lista strong { font-size: 13px; font-weight: 800; line-height: 1.15; }
+.card-lista > span:last-child { font-size: 11px; font-weight: 700; color: #4A5468; }
+
+/* Páginas de lista */
+.cabecalho-lista { display: flex; align-items: center; gap: 12px; }
+.bola-grande { width: 56px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.adicionar-lista { display: flex; gap: 8px; }
+.adicionar-lista .entrada { flex: 1; min-width: 0; }
+.adicionar-lista button:disabled { opacity: 0.5; }
+.lista-compras { background: #FFFFFF; border: 1.5px solid var(--borda); border-radius: 16px; display: flex; flex-direction: column; }
+.item-compra { border-bottom: 1px solid var(--cinza); padding: 0 4px 0 14px; }
+.item-compra:last-child { border-bottom: none; }
+.item-compra.editando { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.linha-compra { display: flex; align-items: center; gap: 6px; min-height: 52px; }
+.texto-compra {
+  flex: 1; min-width: 0; border: none; background: none; padding: 10px 0; text-align: left;
+  font-size: 15px; font-weight: 700; color: inherit;
+}
+.qtd { font-size: 12px; font-weight: 800; background: #FFF4D6; color: var(--tinta); border-radius: 8px; padding: 2px 8px; flex-shrink: 0; }
+.detalhes-compra { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 12px 0; }
+.edicao-compra { display: grid; grid-template-columns: minmax(0, 1fr) 80px; gap: 8px; }

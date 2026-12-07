@@ -89,3 +89,9 @@ export function IconeCeu({ dia }: { dia: boolean }) {
     </svg>
   );
 }
+export const IconeSacola = ({ tamanho = 22, espessura = 2 }: P) => (
+  <svg {...base(tamanho, espessura)}><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
+);
+export const IconeVoltar = ({ tamanho = 20, espessura = 2.4 }: P) => (
+  <svg {...base(tamanho, espessura)}><path d="M15 5l-7 7 7 7" /></svg>
+);
