@@ -394,3 +394,8 @@ button.dia.hoje { background: var(--lirio); }
 @media (prefers-reduced-motion: reduce) {
   .anotacao.saindo { animation: none; }
 }
+.botao-apagar {
+  height: 48px; border-radius: 14px; border: 1.5px solid var(--borda); background: #FFFFFF;
+  color: var(--rosa-forte); font-size: 15px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}

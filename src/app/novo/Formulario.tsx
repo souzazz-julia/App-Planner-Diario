@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { IconeFechar, IconeSino } from '@/components/Icones';
+import { IconeFechar, IconeLixo, IconeSino } from '@/components/Icones';
 import { DIAS_CURTOS, DIAS_LONGOS, deIso, formatarDuracao, isoDia, paraHora, paraMinutos } from '@/lib/datas';
 import { resumoRepeticao } from '@/lib/ocorrencias';
 import { type Item, type Tipo, novoId, usePlanner } from '@/lib/store';
@@ -53,7 +53,11 @@ function FormularioCarregado({
   const existente = idEditando ? itens.find((it) => it.id === idEditando) : undefined;
 
   const [tipo, setTipo] = useState<Tipo>(existente?.tipo ?? (params.get('tipo') === 'evento' ? 'evento' : 'tarefa'));
-  const [titulo, setTitulo] = useState(existente?.titulo ?? '');
+  const [titulo, setTitulo] = useState(existente?.titulo ?? params.get('titulo') ?? '');
+  // Veio de uma anotação da caixa? Ao salvar, a anotação vira esta tarefa e sai da caixa.
+  const idAnotacao = existente ? null : params.get('anotacao');
+  // Para onde voltar ao salvar, apagar ou fechar
+  const destino = params.get('de') === 'caixa' ? '/caixa' : '/';
   const [cor, setCor] = useState(existente?.cor ?? (tipo === 'evento' ? '#CBB7F5' : '#F2C7DB'));
   const [dia, setDia] = useState(existente?.dia ?? isoDia(new Date()));
   const [inicio, setInicio] = useState(existente?.inicio ?? proximaHora());
@@ -93,8 +97,18 @@ function FormularioCarregado({
     atualizar((d) => ({
       ...d,
       itens: existente ? d.itens.map((it) => (it.id === item.id ? item : it)) : [...d.itens, item],
+      caixa: idAnotacao ? d.caixa.filter((a) => a.id !== idAnotacao) : d.caixa,
     }));
-    router.push('/');
+    router.push(destino);
+  };
+
+  const apagar = () => {
+    if (!existente) return;
+    const nome = existente.tipo === 'tarefa' ? 'esta tarefa' : 'este evento';
+    const pergunta = existente.repetir?.length ? `Apagar ${nome} em todos os dias em que se repete?` : `Apagar "${existente.titulo}"?`;
+    if (!confirm(pergunta)) return;
+    atualizar((d) => ({ ...d, itens: d.itens.filter((it) => it.id !== existente.id) }));
+    router.push(destino);
   };
 
   const titulo_tela = existente ? (tarefa ? 'Editar tarefa' : 'Editar evento') : tarefa ? 'Nova tarefa' : 'Novo evento';
@@ -103,7 +117,7 @@ function FormularioCarregado({
     <>
       <main className="tela" style={{ paddingBottom: 'calc(110px + env(safe-area-inset-bottom))', gap: 18 }}>
         <div className="linha-topo">
-          <Link href="/" className="botao-icone" style={{ background: 'var(--cinza)' }} aria-label="Fechar">
+          <Link href={destino} className="botao-icone" style={{ background: 'var(--cinza)' }} aria-label="Fechar">
             <IconeFechar />
           </Link>
           <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{titulo_tela}</h1>
@@ -292,6 +306,12 @@ function FormularioCarregado({
             placeholder="Algo para lembrar quando abrir o card..."
           />
         </label>
+
+        {existente && (
+          <button className="botao-apagar" onClick={apagar}>
+            <IconeLixo /> {tarefa ? 'Apagar tarefa' : 'Apagar evento'}
+          </button>
+        )}
       </main>
 
       <div className="rodape-fixo">

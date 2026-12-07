@@ -85,7 +85,7 @@ export default function ListaTarefas({ agora }: { agora: Date }) {
                   className="anotacao-texto"
                   style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}
                   aria-label={`Editar ${it.titulo}`}
-                  onClick={() => router.push(`/novo?id=${it.id}&n=${Date.now()}`)}
+                  onClick={() => router.push(`/novo?id=${it.id}&de=caixa&n=${Date.now()}`)}
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{it.titulo}{repete(it) && <IconeRepetir />}</span>
                   <span className="anotacao-meta" style={{ color: 'inherit' }}>
@@ -124,7 +124,7 @@ export default function ListaTarefas({ agora }: { agora: Date }) {
               className="anotacao anotacao-texto"
               style={{ background: it.cor, display: 'flex', flexDirection: 'column', gap: 4 }}
               aria-label={`Editar ${it.titulo}`}
-              onClick={() => router.push(`/novo?id=${it.id}&n=${Date.now()}`)}
+              onClick={() => router.push(`/novo?id=${it.id}&de=caixa&n=${Date.now()}`)}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{it.titulo} <IconeRepetir /></span>
               <span className="anotacao-meta" style={{ color: 'inherit' }}>

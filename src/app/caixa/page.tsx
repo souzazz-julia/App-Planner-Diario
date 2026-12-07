@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { IconeCheck, IconeLapis, IconeLixo } from '@/components/Icones';
+import { IconeCalendario, IconeCheck, IconeLapis, IconeLixo } from '@/components/Icones';
 import ListaTarefas from '@/components/ListaTarefas';
 import { isoDia } from '@/lib/datas';
 import { itensDoDia, repete } from '@/lib/ocorrencias';
-import { ESFORCOS, GRUPOS, IMPORTANCIAS, grupoDe, haQuanto } from '@/lib/caixa';
+import { GRUPOS, grupoDe, haQuanto } from '@/lib/caixa';
 import { type Anotacao, useAgora, usePlanner } from '@/lib/store';
 
 type Filtro = 'todas' | 'triar' | 'rapidinhas' | 'pesadas';
@@ -28,6 +29,7 @@ function passaNoFiltro(a: Anotacao, f: Filtro) {
 export default function Caixa() {
   const { dados, pronto, atualizar } = usePlanner();
   const agora = useAgora(60000);
+  const router = useRouter();
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [aberta, setAberta] = useState<string | null>(null);
   const [aba, setAba] = useState<'anotacoes' | 'tarefas'>('anotacoes');
@@ -229,15 +231,17 @@ export default function Caixa() {
                             </button>
                             <div className="anotacao-meta">
                               <span>{haQuanto(a.criada, agora)}</span>
-                              {triada && (
-                                <>
-                                  <span className="selo">{ESFORCOS.find((e) => e.valor === a.esforco)?.rotulo}</span>
-                                  <span className="selo">{IMPORTANCIAS.find((i) => i.valor === a.importancia)?.rotulo}</span>
-                                </>
-                              )}
                             </div>
                             {abrir && (
                               <div className="acoes" style={{ flexWrap: 'wrap' }}>
+                                <button
+                                  className="acao"
+                                  onClick={() =>
+                                    router.push(`/novo?tipo=tarefa&titulo=${encodeURIComponent(a.texto)}&anotacao=${a.id}&de=caixa&n=${Date.now()}`)
+                                  }
+                                >
+                                  <IconeCalendario /> Agendar como tarefa
+                                </button>
                                 <button className="acao" onClick={() => comecarEdicao(a)}><IconeLapis /> Editar</button>
                                 {triada && (
                                   <button className="acao" onClick={() => triarDeNovo(a)}>Triar de novo</button>
