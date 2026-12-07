@@ -343,13 +343,12 @@ button.dia.hoje { background: var(--lirio); }
 }
 .trilho-listas::-webkit-scrollbar { display: none; }
 .card-lista {
-  flex: 0 0 104px; height: 120px; border-radius: 20px; padding: 12px 10px; scroll-snap-align: start;
+  flex: 0 0 92px; height: 96px; border-radius: 20px; padding: 10px 8px; scroll-snap-align: start;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   text-decoration: none; color: var(--tinta); text-align: center;
 }
 .card-lista .bola { width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center; }
 .card-lista strong { font-size: 13px; font-weight: 800; line-height: 1.15; }
-.card-lista > span:last-child { font-size: 11px; font-weight: 700; color: #4A5468; }
 
 /* Páginas de lista */
 .cabecalho-lista { display: flex; align-items: center; gap: 12px; }

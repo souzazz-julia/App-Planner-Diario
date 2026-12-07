@@ -133,6 +133,14 @@ export default function Hoje() {
         })}
       </div>
 
+      <div className="a-seguir">
+        <span className="icone"><IconeRelogio /></span>
+        <div>
+          <small>A seguir</small>
+          <strong>{proximo ? `${proximo.titulo} às ${proximo.inicio}` : 'Nada mais marcado para hoje'}</strong>
+        </div>
+      </div>
+
       <div className="dupla">
         <section className="card agua" aria-labelledby="titulo-agua">
           <div className="cabecalho-card">
@@ -187,14 +195,6 @@ export default function Hoje() {
       </div>
 
       <MinhasListas />
-
-      <div className="a-seguir">
-        <span className="icone"><IconeRelogio /></span>
-        <div>
-          <small>A seguir</small>
-          <strong>{proximo ? `${proximo.titulo} às ${proximo.inicio}` : 'Nada mais marcado para hoje'}</strong>
-        </div>
-      </div>
 
       <section className="card-branco" aria-labelledby="titulo-dia">
         <div className="cabecalho-card">
