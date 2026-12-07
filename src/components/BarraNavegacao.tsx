@@ -104,7 +104,7 @@ export default function BarraNavegacao() {
               <>
                 <div className="cabecalho-card">
                   <h2 id="titulo-gaveta">O que está na sua cabeça?</h2>
-                  <span className="etiqueta" style={{ background: 'var(--aqua)' }}>{dados.caixa.length} na caixa</span>
+                  <span className="etiqueta" style={{ background: 'var(--aqua)' }}>{dados.caixa.filter((a) => !a.feita).length} na caixa</span>
                 </div>
                 <textarea
                   className="entrada"

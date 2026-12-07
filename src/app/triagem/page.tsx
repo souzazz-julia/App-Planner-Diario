@@ -18,7 +18,7 @@ export default function Triagem() {
 
   // Fila: anotações ainda sem triagem, das mais antigas para as mais novas
   const fila = dados.caixa
-    .filter((a) => !a.esforco || !a.importancia)
+    .filter((a) => !a.feita && (!a.esforco || !a.importancia))
     .sort((a, b) => a.criada.localeCompare(b.criada));
   const restantes = fila.filter((a) => !puladas.includes(a.id));
   const atual = restantes[0];

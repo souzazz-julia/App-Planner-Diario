@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { IconeLixo } from '@/components/Icones';
+import { IconeCheck, IconeLapis, IconeLixo } from '@/components/Icones';
 import ListaTarefas from '@/components/ListaTarefas';
 import { isoDia } from '@/lib/datas';
 import { itensDoDia, repete } from '@/lib/ocorrencias';
@@ -31,10 +31,16 @@ export default function Caixa() {
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [aberta, setAberta] = useState<string | null>(null);
   const [aba, setAba] = useState<'anotacoes' | 'tarefas'>('anotacoes');
+  const [editando, setEditando] = useState<string | null>(null);
+  const [rascunho, setRascunho] = useState('');
+  const [verConcluidas, setVerConcluidas] = useState(false);
 
   if (!pronto || !agora) return <main className="carregando" />;
 
-  const caixa = dados.caixa;
+  const caixa = dados.caixa.filter((a) => !a.feita);
+  const concluidas = dados.caixa
+    .filter((a) => a.feita)
+    .sort((a, b) => (b.feita ?? '').localeCompare(a.feita ?? ''));
   const paraTriar = caixa.filter((a) => !a.esforco || !a.importancia).length;
   const visiveis = caixa.filter((a) => passaNoFiltro(a, filtro));
   const tarefasPendentes =
@@ -44,6 +50,28 @@ export default function Caixa() {
   const apagar = (a: Anotacao) => {
     if (!confirm('Apagar esta anotação?')) return;
     atualizar((d) => ({ ...d, caixa: d.caixa.filter((x) => x.id !== a.id) }));
+  };
+  const concluir = (a: Anotacao, feita: boolean) => {
+    if (editando === a.id) setEditando(null);
+    atualizar((d) => ({
+      ...d,
+      caixa: d.caixa.map((x) => (x.id === a.id ? { ...x, feita: feita ? new Date().toISOString() : undefined } : x)),
+    }));
+  };
+  const comecarEdicao = (a: Anotacao) => {
+    setRascunho(a.texto);
+    setEditando(a.id);
+  };
+  const salvarEdicao = (a: Anotacao) => {
+    const t = rascunho.trim();
+    if (!t) return;
+    atualizar((d) => ({ ...d, caixa: d.caixa.map((x) => (x.id === a.id ? { ...x, texto: t } : x)) }));
+    setEditando(null);
+  };
+  const limparConcluidas = () => {
+    if (!confirm('Apagar todas as anotações concluídas?')) return;
+    atualizar((d) => ({ ...d, caixa: d.caixa.filter((x) => !x.feita) }));
+    setVerConcluidas(false);
   };
   const triarDeNovo = (a: Anotacao) =>
     atualizar((d) => ({ ...d, caixa: d.caixa.map((x) => (x.id === a.id ? { ...x, esforco: null, importancia: null } : x)) }));
@@ -75,7 +103,7 @@ export default function Caixa() {
 
       {aba === 'tarefas' ? (
         <ListaTarefas agora={agora} />
-      ) : caixa.length === 0 ? (
+      ) : caixa.length === 0 && concluidas.length === 0 ? (
         <p className="vazio">
           Sua caixa está vazia. Toque no + e escolha <strong>Anotar rápido</strong> para jogar aqui o que estiver na sua cabeça.
         </p>
@@ -108,7 +136,9 @@ export default function Caixa() {
             ))}
           </div>
 
-          {visiveis.length === 0 && <p className="vazio">Nada aqui com esse filtro.</p>}
+          {visiveis.length === 0 && (
+            <p className="vazio">{caixa.length === 0 ? 'Tudo concluído por aqui!' : 'Nada aqui com esse filtro.'}</p>
+          )}
 
           {GRUPOS.map((g) => {
             const itens = visiveis
@@ -125,30 +155,58 @@ export default function Caixa() {
                 {itens.map((a) => {
                   const triada = g.q !== 'triar';
                   const abrir = aberta === a.id;
+                  const editar = editando === a.id;
                   return (
                     <div
                       key={a.id}
                       className="anotacao"
                       style={{ background: g.cor, borderColor: triada ? g.cor : 'var(--borda)' }}
                     >
-                      <button className="anotacao-texto" aria-expanded={abrir} onClick={() => setAberta(abrir ? null : a.id)}>
-                        {a.texto}
-                      </button>
-                      <div className="anotacao-meta">
-                        <span>{haQuanto(a.criada, agora)}</span>
-                        {triada && (
-                          <>
-                            <span className="selo">{ESFORCOS.find((e) => e.valor === a.esforco)?.rotulo}</span>
-                            <span className="selo">{IMPORTANCIAS.find((i) => i.valor === a.importancia)?.rotulo}</span>
-                          </>
-                        )}
-                      </div>
-                      {abrir && (
-                        <div className="acoes">
-                          {triada && (
-                            <button className="acao" onClick={() => triarDeNovo(a)}>Triar de novo</button>
-                          )}
-                          <button className="acao" onClick={() => apagar(a)}><IconeLixo /> Apagar</button>
+                      {editar ? (
+                        <>
+                          <textarea
+                            className="anotacao-edicao"
+                            value={rascunho}
+                            autoFocus
+                            rows={2}
+                            aria-label="Texto da anotação"
+                            onChange={(e) => setRascunho(e.target.value)}
+                          />
+                          <div className="acoes">
+                            <button className="acao" style={{ background: 'var(--tinta)', color: '#FFFFFF' }} disabled={!rascunho.trim()} onClick={() => salvarEdicao(a)}>
+                              Salvar
+                            </button>
+                            <button className="acao" onClick={() => setEditando(null)}>Cancelar</button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="anotacao-linha">
+                          <div className="anotacao-corpo">
+                            <button className="anotacao-texto" aria-expanded={abrir} onClick={() => setAberta(abrir ? null : a.id)}>
+                              {a.texto}
+                            </button>
+                            <div className="anotacao-meta">
+                              <span>{haQuanto(a.criada, agora)}</span>
+                              {triada && (
+                                <>
+                                  <span className="selo">{ESFORCOS.find((e) => e.valor === a.esforco)?.rotulo}</span>
+                                  <span className="selo">{IMPORTANCIAS.find((i) => i.valor === a.importancia)?.rotulo}</span>
+                                </>
+                              )}
+                            </div>
+                            {abrir && (
+                              <div className="acoes" style={{ flexWrap: 'wrap' }}>
+                                <button className="acao" onClick={() => comecarEdicao(a)}><IconeLapis /> Editar</button>
+                                {triada && (
+                                  <button className="acao" onClick={() => triarDeNovo(a)}>Triar de novo</button>
+                                )}
+                                <button className="acao" onClick={() => apagar(a)}><IconeLixo /> Apagar</button>
+                              </div>
+                            )}
+                          </div>
+                          <button className="check" aria-label={`Concluir: ${a.texto}`} onClick={() => concluir(a, true)}>
+                            <span />
+                          </button>
                         </div>
                       )}
                     </div>
@@ -157,6 +215,37 @@ export default function Caixa() {
               </section>
             );
           })}
+
+          {concluidas.length > 0 && (
+            <section className="grupo-caixa" aria-label="Concluídas">
+              <div className="acoes" style={{ justifyContent: 'space-between' }}>
+                <button className="acao" style={{ background: 'var(--cinza)' }} aria-expanded={verConcluidas} onClick={() => setVerConcluidas(!verConcluidas)}>
+                  {verConcluidas ? 'Esconder' : 'Mostrar'} concluídas ({concluidas.length})
+                </button>
+                {verConcluidas && (
+                  <button className="acao" style={{ background: 'var(--cinza)' }} onClick={limparConcluidas}>
+                    <IconeLixo /> Limpar
+                  </button>
+                )}
+              </div>
+              {verConcluidas &&
+                concluidas.map((a) => (
+                  <div key={a.id} className="anotacao" style={{ background: 'var(--cinza)', color: 'var(--suave)' }}>
+                    <div className="anotacao-linha">
+                      <div className="anotacao-corpo">
+                        <span className="anotacao-texto" style={{ textDecoration: 'line-through' }}>{a.texto}</span>
+                        <div className="anotacao-meta">
+                          <span>concluída {haQuanto(a.feita!, agora)}</span>
+                        </div>
+                      </div>
+                      <button className="check" aria-label={`Desmarcar: ${a.texto}`} onClick={() => concluir(a, false)}>
+                        <span className="on"><IconeCheck /></span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </section>
+          )}
         </>
       )}
     </main>

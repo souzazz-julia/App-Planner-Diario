@@ -42,6 +42,7 @@ export interface Anotacao {
   criada: string; // data e hora em ISO
   esforco: Esforco | null; // null = ainda não triada
   importancia: Importancia | null;
+  feita?: string; // data e hora em ISO de quando foi concluída
 }
 
 export interface Dados {
