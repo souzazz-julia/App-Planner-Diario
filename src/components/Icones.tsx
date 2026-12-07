@@ -95,3 +95,9 @@ export const IconeSacola = ({ tamanho = 22, espessura = 2 }: P) => (
 export const IconeVoltar = ({ tamanho = 20, espessura = 2.4 }: P) => (
   <svg {...base(tamanho, espessura)}><path d="M15 5l-7 7 7 7" /></svg>
 );
+export const IconeClaquete = ({ tamanho = 22, espessura = 2 }: P) => (
+  <svg {...base(tamanho, espessura)}><path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><path d="M3.4 7.1l15.8-2.8.7 3.9-15.8 2.8z" /><path d="M8.2 6.3l2.4 3.1M13.2 5.4l2.4 3.1" /></svg>
+);
+export const IconeDado = ({ tamanho = 20, espessura = 2 }: P) => (
+  <svg {...base(tamanho, espessura)}><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01" strokeWidth={3.2} /></svg>
+);

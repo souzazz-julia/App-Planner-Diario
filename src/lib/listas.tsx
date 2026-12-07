@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { IconeSacola } from '@/components/Icones';
+import { IconeClaquete, IconeSacola } from '@/components/Icones';
 
 /** Cada lista que aparece em "Minhas listas", na tela Hoje. */
 export interface Lista {
@@ -15,6 +15,12 @@ export const LISTAS: Lista[] = [
     nome: 'Compras',
     cor: '#FFE3A3',
     Icone: IconeSacola,
+  },
+  {
+    href: '/listas/midia',
+    nome: 'Mídia',
+    cor: '#CBB7F5',
+    Icone: IconeClaquete,
   },
 ];
 

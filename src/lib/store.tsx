@@ -53,6 +53,19 @@ export interface ItemCompra {
   feito: boolean; // já está no carrinho
 }
 
+export type TipoMidia = 'filme' | 'serie';
+export type StatusMidia = 'quero' | 'vendo' | 'vi';
+
+export interface Midia {
+  id: string;
+  titulo: string;
+  tipo: TipoMidia;
+  onde: string; // Netflix, cinema... vazio = não sei ainda
+  obs: string;
+  status: StatusMidia;
+  nota: number; // 0 = sem nota; 1 a 5 corações
+}
+
 export interface Dados {
   ajustes: {
     nome: string;
@@ -66,6 +79,7 @@ export interface Dados {
   lembretes: Lembrete[];
   caixa: Anotacao[];
   compras: ItemCompra[];
+  midias: Midia[];
 }
 
 const CHAVE = 'planner-diario:v1';
@@ -78,6 +92,7 @@ const INICIAL: Dados = {
   lembretes: [],
   caixa: [],
   compras: [],
+  midias: [],
 };
 
 function carregar(): Dados {
@@ -93,6 +108,7 @@ function carregar(): Dados {
       lembretes: d.lembretes ?? [],
       caixa: d.caixa ?? [],
       compras: d.compras ?? [],
+      midias: d.midias ?? [],
     };
   } catch {
     return INICIAL;

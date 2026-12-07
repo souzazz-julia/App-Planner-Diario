@@ -127,13 +127,13 @@ export default function Compras() {
               <h2>{l}</h2>
               <span className="texto-suave">{itens.length === 1 ? '1 item' : `${itens.length} itens`}</span>
             </div>
-            <div className="lista-compras">
+            <div className="lista-itens">
               {itens.map((c) => {
                 const abrir = aberto === c.id;
                 if (editando === c.id) {
                   return (
-                    <div key={c.id} className="item-compra editando">
-                      <div className="edicao-compra">
+                    <div key={c.id} className="item-lista editando">
+                      <div className="edicao-item">
                         <input className="entrada menor" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Nome do item" autoFocus />
                         <input className="entrada menor" value={qtd} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade" placeholder="Qtd." />
                       </div>
@@ -147,9 +147,9 @@ export default function Compras() {
                   );
                 }
                 return (
-                  <div key={c.id} className="item-compra">
-                    <div className="linha-compra">
-                      <button className="texto-compra" aria-expanded={abrir} onClick={() => setAberto(abrir ? null : c.id)}>
+                  <div key={c.id} className="item-lista">
+                    <div className="linha-item">
+                      <button className="texto-item" aria-expanded={abrir} onClick={() => setAberto(abrir ? null : c.id)}>
                         {c.texto}
                       </button>
                       {c.qtd && <span className="qtd">{c.qtd}</span>}
@@ -158,7 +158,7 @@ export default function Compras() {
                       </button>
                     </div>
                     {abrir && (
-                      <div className="detalhes-compra">
+                      <div className="detalhes-item">
                         <div className="fichas" role="group" aria-label="Mover para">
                           {LOCAIS_COMPRA.filter((x) => x !== c.local).map((x) => (
                             <button key={x} className="ficha" onClick={() => { mudar(c.id, { local: x }); setAberto(null); }}>
@@ -186,11 +186,11 @@ export default function Compras() {
             <h2 style={{ color: 'var(--suave)' }}>No carrinho ({carrinho.length})</h2>
             <button className="acao" style={{ background: 'var(--cinza)' }} onClick={limparCarrinho}>Limpar comprados</button>
           </div>
-          <div className="lista-compras" style={{ background: 'var(--cinza)', borderColor: 'var(--cinza)' }}>
+          <div className="lista-itens" style={{ background: 'var(--cinza)', borderColor: 'var(--cinza)' }}>
             {carrinho.map((c) => (
-              <div key={c.id} className="item-compra">
-                <div className="linha-compra" style={{ color: 'var(--suave)' }}>
-                  <span className="texto-compra" style={{ textDecoration: 'line-through' }}>{c.texto}</span>
+              <div key={c.id} className="item-lista">
+                <div className="linha-item" style={{ color: 'var(--suave)' }}>
+                  <span className="texto-item" style={{ textDecoration: 'line-through' }}>{c.texto}</span>
                   {c.qtd && <span className="qtd">{c.qtd}</span>}
                   <button className="check" aria-label={`Tirar do carrinho: ${c.texto}`} onClick={() => alternar(c)}>
                     <span className="on"><IconeCheck /></span>
