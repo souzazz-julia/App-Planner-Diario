@@ -385,3 +385,12 @@ button.dia.hoje { background: var(--lirio); }
   font-size: 24px; line-height: 1; color: #D9D3E4;
 }
 .nota-coracoes button.on { color: var(--rosa-forte); }
+/* Anotação concluída: fica 2 s com o check e some devagar no fim */
+.anotacao.saindo { animation: sumir-anotacao 2s ease-in forwards; }
+@keyframes sumir-anotacao {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anotacao.saindo { animation: none; }
+}

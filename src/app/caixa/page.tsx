@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { IconeCheck, IconeLapis, IconeLixo } from '@/components/Icones';
 import ListaTarefas from '@/components/ListaTarefas';
 import { isoDia } from '@/lib/datas';
@@ -34,6 +34,25 @@ export default function Caixa() {
   const [editando, setEditando] = useState<string | null>(null);
   const [rascunho, setRascunho] = useState('');
   const [verConcluidas, setVerConcluidas] = useState(false);
+  // Anotações marcadas que ficam 2 s na tela, com o check, antes de sumir
+  const [saindo, setSaindo] = useState<string[]>([]);
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const finalizar = useCallback(
+    (id: string) =>
+      atualizar((d) => ({ ...d, caixa: d.caixa.map((x) => (x.id === id ? { ...x, feita: new Date().toISOString() } : x)) })),
+    [atualizar],
+  );
+
+  // Se sair da tela antes dos 2 s, conclui na hora o que estava marcado
+  useEffect(() => {
+    const pendentes = timers.current;
+    return () => {
+      Object.entries(pendentes).forEach(([id, t]) => {
+        clearTimeout(t);
+        finalizar(id);
+      });
+    };
+  }, [finalizar]);
 
   if (!pronto || !agora) return <main className="carregando" />;
 
@@ -58,6 +77,23 @@ export default function Caixa() {
       caixa: d.caixa.map((x) => (x.id === a.id ? { ...x, feita: feita ? new Date().toISOString() : undefined } : x)),
     }));
   };
+  const marcar = (a: Anotacao) => {
+    if (saindo.includes(a.id)) {
+      // tocou de novo dentro dos 2 s: desfaz
+      clearTimeout(timers.current[a.id]);
+      delete timers.current[a.id];
+      setSaindo((s) => s.filter((id) => id !== a.id));
+      return;
+    }
+    if (editando === a.id) setEditando(null);
+    setSaindo((s) => [...s, a.id]);
+    timers.current[a.id] = setTimeout(() => {
+      delete timers.current[a.id];
+      finalizar(a.id);
+      setSaindo((s) => s.filter((id) => id !== a.id));
+    }, 2000);
+  };
+
   const comecarEdicao = (a: Anotacao) => {
     setRascunho(a.texto);
     setEditando(a.id);
@@ -156,10 +192,11 @@ export default function Caixa() {
                   const triada = g.q !== 'triar';
                   const abrir = aberta === a.id;
                   const editar = editando === a.id;
+                  const saiu = saindo.includes(a.id);
                   return (
                     <div
                       key={a.id}
-                      className="anotacao"
+                      className={`anotacao${saiu ? ' saindo' : ''}`}
                       style={{ background: g.cor, borderColor: triada ? g.cor : 'var(--borda)' }}
                     >
                       {editar ? (
@@ -182,7 +219,12 @@ export default function Caixa() {
                       ) : (
                         <div className="anotacao-linha">
                           <div className="anotacao-corpo">
-                            <button className="anotacao-texto" aria-expanded={abrir} onClick={() => setAberta(abrir ? null : a.id)}>
+                            <button
+                              className="anotacao-texto"
+                              style={saiu ? { textDecoration: 'line-through' } : undefined}
+                              aria-expanded={abrir}
+                              onClick={() => setAberta(abrir ? null : a.id)}
+                            >
                               {a.texto}
                             </button>
                             <div className="anotacao-meta">
@@ -204,8 +246,13 @@ export default function Caixa() {
                               </div>
                             )}
                           </div>
-                          <button className="check" aria-label={`Concluir: ${a.texto}`} onClick={() => concluir(a, true)}>
-                            <span />
+                          <button
+                            className="check"
+                            aria-pressed={saiu}
+                            aria-label={saiu ? `Desfazer: ${a.texto}` : `Concluir: ${a.texto}`}
+                            onClick={() => marcar(a)}
+                          >
+                            <span className={saiu ? 'on' : ''}>{saiu && <IconeCheck />}</span>
                           </button>
                         </div>
                       )}
