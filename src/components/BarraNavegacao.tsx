@@ -20,7 +20,7 @@ const SEM_BARRA = ['/novo', '/ajustes/lembrete', '/triagem'];
 export default function BarraNavegacao() {
   const caminho = usePathname();
   const router = useRouter();
-  const { dados, atualizar } = usePlanner();
+  const { dados, atualizar, diaEscolhido } = usePlanner();
   const [gaveta, setGaveta] = useState<'fechada' | 'escolha' | 'anotar'>('fechada');
   const [texto, setTexto] = useState('');
   const [enviado, setEnviado] = useState(false);
@@ -35,7 +35,9 @@ export default function BarraNavegacao() {
 
   const criar = (tipo: 'tarefa' | 'evento') => {
     fechar();
-    router.push(`/novo?tipo=${tipo}&n=${Date.now()}`);
+    // Na tela Hoje, a tarefa nova já vem com o dia que está escolhido na semana
+    const dia = caminho === '/' && diaEscolhido ? `&dia=${diaEscolhido}` : '';
+    router.push(`/novo?tipo=${tipo}${dia}&n=${Date.now()}`);
   };
 
   const jogarNaCaixa = () => {

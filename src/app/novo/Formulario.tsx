@@ -59,7 +59,10 @@ function FormularioCarregado({
   // Para onde voltar ao salvar, apagar ou fechar
   const destino = params.get('de') === 'caixa' ? '/caixa' : '/';
   const [cor, setCor] = useState(existente?.cor ?? (tipo === 'evento' ? '#CBB7F5' : '#F2C7DB'));
-  const [dia, setDia] = useState(existente?.dia ?? isoDia(new Date()));
+  const diaSugerido = params.get('dia');
+  const [dia, setDia] = useState(
+    existente?.dia ?? (diaSugerido && /^\d{4}-\d{2}-\d{2}$/.test(diaSugerido) ? diaSugerido : isoDia(new Date())),
+  );
   const [inicio, setInicio] = useState(existente?.inicio ?? proximaHora());
   const [fim, setFim] = useState(existente?.fim ?? paraHora(paraMinutos(proximaHora()) + 60));
   const [alertas, setAlertas] = useState<number[]>(existente?.alertas ?? [0]);

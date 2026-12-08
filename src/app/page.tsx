@@ -12,10 +12,8 @@ import { itensDoDia, repete } from '@/lib/ocorrencias';
 import { useAgora, usePlanner } from '@/lib/store';
 
 export default function Hoje() {
-  const { dados, pronto, atualizar } = usePlanner();
+  const { dados, pronto, atualizar, diaEscolhido, escolherDia: setDiaEscolhido } = usePlanner();
   const agora = useAgora();
-  // Dia escolhido na semana (null = hoje)
-  const [diaEscolhido, setDiaEscolhido] = useState<string | null>(null);
   // Arrastar o dedo na semana: de onde começou e para que lado a semana nova entra
   const toque = useRef<{ x: number; y: number } | null>(null);
   const arrastou = useRef(false);
@@ -112,7 +110,7 @@ export default function Hoje() {
   return (
     <main className="tela">
       <div className="linha-topo">
-        <span className="data-topo">{dataPorExtenso(agora)}</span>
+        <span className="data-topo">{dataPorExtenso(dataVista)}</span>
         <Link href="/lembretes" className="botao-icone" style={{ background: 'var(--lotus)' }} aria-label="Lembretes">
           <IconeSino />
         </Link>

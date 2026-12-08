@@ -133,6 +133,9 @@ interface Contexto {
   dados: Dados;
   pronto: boolean;
   atualizar: (mudar: (d: Dados) => Dados) => void;
+  /** Dia escolhido na semana da tela Hoje (null = hoje). Não fica salvo: ao reabrir o app, volta para hoje. */
+  diaEscolhido: string | null;
+  escolherDia: (iso: string | null) => void;
 }
 
 const PlannerContext = createContext<Contexto | null>(null);
@@ -140,6 +143,7 @@ const PlannerContext = createContext<Contexto | null>(null);
 export function PlannerProvider({ children }: { children: ReactNode }) {
   const [dados, setDados] = useState<Dados>(INICIAL);
   const [pronto, setPronto] = useState(false);
+  const [diaEscolhido, escolherDia] = useState<string | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carrega o que ficou salvo no aparelho
@@ -159,7 +163,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  return <PlannerContext.Provider value={{ dados, pronto, atualizar }}>{children}</PlannerContext.Provider>;
+  return <PlannerContext.Provider value={{ dados, pronto, atualizar, diaEscolhido, escolherDia }}>{children}</PlannerContext.Provider>;
 }
 
 export function usePlanner(): Contexto {
