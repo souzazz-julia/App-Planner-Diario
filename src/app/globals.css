@@ -400,3 +400,15 @@ button.dia.hoje { background: var(--lirio); }
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .botao-sortear:disabled { opacity: 0.5; }
+
+/* Trocar de semana arrastando o dedo */
+.semana { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.semana.da-direita { animation: semana-da-direita 0.25s ease-out; }
+.semana.da-esquerda { animation: semana-da-esquerda 0.25s ease-out; }
+@keyframes semana-da-direita { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes semana-da-esquerda { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .semana.da-direita, .semana.da-esquerda { animation: none; }
+}
+.faixa-semana { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: -8px; }
+.faixa-semana span { font-size: 13px; font-weight: 800; color: var(--suave); }

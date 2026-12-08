@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import LinhaDoTempo from '@/components/LinhaDoTempo';
 import MinhasListas from '@/components/MinhasListas';
 import { IconeCeu, IconeCheck, IconeDesfazer, IconeRelogio, IconeSino } from '@/components/Icones';
 import {
-  DIAS_CURTOS, dataCurta, dataPorExtenso, deIso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
+  DIAS_CURTOS, MESES, dataCurta, dataPorExtenso, deIso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
 } from '@/lib/datas';
 import { itensDoDia, repete } from '@/lib/ocorrencias';
 import { useAgora, usePlanner } from '@/lib/store';
@@ -16,6 +16,10 @@ export default function Hoje() {
   const agora = useAgora();
   // Dia escolhido na semana (null = hoje)
   const [diaEscolhido, setDiaEscolhido] = useState<string | null>(null);
+  // Arrastar o dedo na semana: de onde começou e para que lado a semana nova entra
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  const arrastou = useRef(false);
+  const [entrada, setEntrada] = useState<'da-direita' | 'da-esquerda' | ''>('');
 
   if (!pronto || !agora) return <main className="carregando" />;
 
@@ -56,6 +60,31 @@ export default function Hoje() {
     const iso = isoDia(new Date(dataVista.getFullYear(), dataVista.getMonth(), dataVista.getDate() + dias));
     setDiaEscolhido(iso === hoje ? null : iso);
   };
+  const trocarSemana = (lado: 1 | -1) => {
+    setEntrada(lado === 1 ? 'da-direita' : 'da-esquerda');
+    mudarDia(7 * lado);
+  };
+  const inicioSemana = (pointer: React.PointerEvent) => {
+    toque.current = { x: pointer.clientX, y: pointer.clientY };
+    arrastou.current = false;
+  };
+  const fimSemana = (pointer: React.PointerEvent) => {
+    const ini = toque.current;
+    toque.current = null;
+    if (!ini) return;
+    const dx = pointer.clientX - ini.x;
+    const dy = pointer.clientY - ini.y;
+    // Só conta como arrastar se foi bem mais para o lado do que para cima/baixo
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    arrastou.current = true;
+    trocarSemana(dx < 0 ? 1 : -1);
+  };
+  const semanaAtual = diasDaSemana(agora).some((d) => isoDia(d) === diaVisto);
+  const [primeiro, ultimo] = [semana[0], semana[6]];
+  const rotuloSemana =
+    primeiro.getMonth() === ultimo.getMonth()
+      ? `${primeiro.getDate()} a ${ultimo.getDate()} de ${MESES[ultimo.getMonth()]}`
+      : `${primeiro.getDate()} de ${MESES[primeiro.getMonth()].slice(0, 3)} a ${ultimo.getDate()} de ${MESES[ultimo.getMonth()].slice(0, 3)}`;
   const amanha = isoDia(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1));
   const ontem = isoDia(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 1));
   const tituloDia = vendoHoje
@@ -105,7 +134,30 @@ export default function Hoje() {
         <IconeCeu dia={ehDia(agora)} />
       </div>
 
-      <div className="semana">
+      {!semanaAtual && (
+        <div className="faixa-semana">
+          <span>Semana de {rotuloSemana}</span>
+          <button className="ficha botao-hoje" onClick={() => { setEntrada(diaVisto < hoje ? 'da-direita' : 'da-esquerda'); setDiaEscolhido(null); }}>
+            Voltar para hoje
+          </button>
+        </div>
+      )}
+
+      <div
+        key={isoDia(semana[0])}
+        className={`semana ${entrada}`}
+        aria-label="Semana. Arraste para o lado para ver outras semanas"
+        onPointerDown={inicioSemana}
+        onPointerUp={fimSemana}
+        onPointerCancel={() => { toque.current = null; }}
+        onClickCapture={(e) => {
+          // depois de arrastar com o mouse, não abre o dia onde o arraste terminou
+          if (arrastou.current) {
+            e.stopPropagation();
+            arrastou.current = false;
+          }
+        }}
+      >
         {semana.map((d, i) => {
           const iso = isoDia(d);
           const estado = iso < hoje ? 'passado' : iso === hoje ? 'hoje' : 'futuro';
