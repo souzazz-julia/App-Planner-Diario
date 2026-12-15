@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { IconeFechar, IconeLixo, IconeSino } from '@/components/Icones';
-import { DIAS_CURTOS, DIAS_LONGOS, deIso, formatarDuracao, isoDia, paraHora, paraMinutos } from '@/lib/datas';
-import { resumoRepeticao } from '@/lib/ocorrencias';
+import { DIAS_CURTOS, DIAS_LONGOS, dataCurta, deIso, formatarDuracao, isoDia, paraHora, paraMinutos } from '@/lib/datas';
+import { apagarSoUmDia, resumoRepeticao } from '@/lib/ocorrencias';
 import { type Item, type Tipo, novoId, usePlanner } from '@/lib/store';
 
 const CORES = [
@@ -59,10 +59,16 @@ function FormularioCarregado({
   // Para onde voltar ao salvar, apagar ou fechar
   const destino = params.get('de') === 'caixa' ? '/caixa' : '/';
   const [cor, setCor] = useState(existente?.cor ?? (tipo === 'evento' ? '#CBB7F5' : '#F2C7DB'));
+  const ehData = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  // Abriu um item que se repete a partir de um dia da semana? Então dá para mudar só aquele dia.
+  const ocorrenciaParam = params.get('ocorrencia');
+  const ocorrencia = existente?.repetir?.length && ehData(ocorrenciaParam) ? ocorrenciaParam : null;
   const diaSugerido = params.get('dia');
   const [dia, setDia] = useState(
-    existente?.dia ?? (diaSugerido && /^\d{4}-\d{2}-\d{2}$/.test(diaSugerido) ? diaSugerido : isoDia(new Date())),
+    ocorrencia ?? existente?.dia ?? (ehData(diaSugerido) ? diaSugerido : isoDia(new Date())),
   );
+  // Pergunta "só este dia ou todos?" aberta ao salvar ou apagar
+  const [pergunta, setPergunta] = useState<'salvar' | 'apagar' | null>(null);
   const [inicio, setInicio] = useState(existente?.inicio ?? proximaHora());
   const [fim, setFim] = useState(existente?.fim ?? paraHora(paraMinutos(proximaHora()) + 60));
   const [alertas, setAlertas] = useState<number[]>(existente?.alertas ?? [0]);
@@ -79,13 +85,44 @@ function FormularioCarregado({
   const alternarAlerta = (min: number) =>
     setAlertas((a) => (a.includes(min) ? a.filter((x) => x !== min) : [...a, min].sort((x, y) => x - y)));
 
-  const salvar = () => {
+  const salvar = (escopo?: 'um' | 'todos') => {
     if (!podeSalvar) return;
+    if (existente && ocorrencia && !escopo) {
+      setPergunta('salvar');
+      return;
+    }
+    if (existente && ocorrencia && escopo === 'um') {
+      // Vira um item avulso nesse dia, e a série pula esse dia
+      const avulso: Item = {
+        id: novoId(),
+        tipo,
+        titulo: titulo.trim(),
+        dia,
+        inicio,
+        fim,
+        cor,
+        alertas,
+        prazo: tarefa && temPrazo ? prazo : null,
+        notas: notas.trim(),
+        feita: tarefa && (existente.feitasEm ?? []).includes(ocorrencia),
+        repetir: null,
+        feitasEm: [],
+        excecoes: [],
+      };
+      atualizar((d) => {
+        const semEsseDia = apagarSoUmDia(d, existente.id, ocorrencia);
+        return { ...semEsseDia, itens: [...semEsseDia.itens, avulso] };
+      });
+      router.push(destino);
+      return;
+    }
     const item: Item = {
       id: existente?.id ?? novoId(),
       tipo,
       titulo: titulo.trim(),
-      dia,
+      // Mudando todos a partir de um dia escolhido: a série continua começando onde começava,
+      // a não ser que você tenha mudado a data
+      dia: existente && ocorrencia && dia === ocorrencia ? existente.dia : dia,
       inicio,
       fim,
       cor,
@@ -105,8 +142,22 @@ function FormularioCarregado({
     router.push(destino);
   };
 
-  const apagar = () => {
+  const apagar = (escopo?: 'um' | 'todos') => {
     if (!existente) return;
+    if (ocorrencia && !escopo) {
+      setPergunta('apagar');
+      return;
+    }
+    if (ocorrencia && escopo === 'um') {
+      atualizar((d) => apagarSoUmDia(d, existente.id, ocorrencia));
+      router.push(destino);
+      return;
+    }
+    if (ocorrencia && escopo === 'todos') {
+      atualizar((d) => ({ ...d, itens: d.itens.filter((it) => it.id !== existente.id) }));
+      router.push(destino);
+      return;
+    }
     const nome = existente.tipo === 'tarefa' ? 'esta tarefa' : 'este evento';
     const pergunta = existente.repetir?.length ? `Apagar ${nome} em todos os dias em que se repete?` : `Apagar "${existente.titulo}"?`;
     if (!confirm(pergunta)) return;
@@ -311,7 +362,7 @@ function FormularioCarregado({
         </label>
 
         {existente && (
-          <button className="botao-apagar" onClick={apagar}>
+          <button className="botao-apagar" onClick={() => apagar()}>
             <IconeLixo /> {tarefa ? 'Apagar tarefa' : 'Apagar evento'}
           </button>
         )}
@@ -319,11 +370,37 @@ function FormularioCarregado({
 
       <div className="rodape-fixo">
         <div>
-          <button className="botao-principal" disabled={!podeSalvar} onClick={salvar}>
+          <button className="botao-principal" disabled={!podeSalvar} onClick={() => salvar()}>
             {existente ? 'Salvar alterações' : tarefa ? 'Salvar tarefa' : 'Salvar evento'}
           </button>
         </div>
       </div>
+
+      {pergunta && ocorrencia && (
+        <div className="fundo-escolha" onClick={() => setPergunta(null)}>
+          <div className="escolha" role="dialog" aria-modal="true" aria-labelledby="titulo-escolha" onClick={(e) => e.stopPropagation()}>
+            <h2 id="titulo-escolha">
+              {pergunta === 'salvar' ? 'Mudar só este dia ou todos?' : 'Apagar só este dia ou todos?'}
+            </h2>
+            <p>
+              {tarefa ? 'Esta tarefa' : 'Este evento'} se repete ({resumoRepeticao(existente!.repetir!)}).
+            </p>
+            <button
+              className="botao-principal"
+              onClick={() => (pergunta === 'salvar' ? salvar('um') : apagar('um'))}
+            >
+              Só {dataCurta(deIso(ocorrencia))}
+            </button>
+            <button
+              className="botao-secundario"
+              onClick={() => (pergunta === 'salvar' ? salvar('todos') : apagar('todos'))}
+            >
+              Todos os dias
+            </button>
+            <button className="botao-texto" onClick={() => setPergunta(null)}>Cancelar</button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

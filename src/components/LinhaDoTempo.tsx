@@ -106,7 +106,7 @@ export default function LinhaDoTempo({
                 </div>
               ) : (
                 <div className="acoes">
-                  <button className="acao" onClick={() => router.push(`/novo?id=${it.id}&n=${Date.now()}`)}><IconeLapis /> Editar</button>
+                  <button className="acao" onClick={() => router.push(`/novo?id=${it.id}${repete(it) ? `&ocorrencia=${it.dia}` : ''}&n=${Date.now()}`)}><IconeLapis /> Editar</button>
                   <button className="acao" onClick={() => (repete(it) ? setApagando(it.id) : apagarTudo(it))}><IconeLixo /> Apagar</button>
                 </div>
               )}
