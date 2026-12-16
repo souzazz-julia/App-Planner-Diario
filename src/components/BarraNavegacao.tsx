@@ -2,9 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { novoId, usePlanner } from '@/lib/store';
-import { IconeCaixa, IconeCasa, IconeCheck, IconeGrafico, IconeLapis, IconeMais, IconePessoa } from './Icones';
+import GavetaGasto from './GavetaGasto';
+import {
+  IconeCaixa, IconeCalendario, IconeCarteira, IconeCartao, IconeCasa, IconeCheck, IconeGrafico, IconeLapis, IconeMais, IconePessoa, IconePizza,
+} from './Icones';
 
 const ITENS = [
   { href: '/', rotulo: 'Hoje', Icone: IconeCasa },
@@ -14,6 +17,15 @@ const ITENS = [
   { href: '/ajustes', rotulo: 'Ajustes', Icone: IconePessoa },
 ];
 
+// Barra do modo Finanças
+const ITENS_FINANCAS = [
+  { href: '/financas', rotulo: 'Mês', Icone: IconeCalendario },
+  { href: '/financas/futuro', rotulo: 'Futuro', Icone: IconeGrafico },
+  null,
+  { href: '/financas/cartao', rotulo: 'Cartão', Icone: IconeCartao },
+  { href: '/financas/categorias', rotulo: 'Categorias', Icone: IconePizza },
+];
+
 // Telas com botão fixo embaixo: a barra some para dar lugar a ele.
 const SEM_BARRA = ['/novo', '/ajustes/lembrete', '/triagem'];
 
@@ -21,11 +33,22 @@ export default function BarraNavegacao() {
   const caminho = usePathname();
   const router = useRouter();
   const { dados, atualizar, diaEscolhido } = usePlanner();
-  const [gaveta, setGaveta] = useState<'fechada' | 'escolha' | 'anotar'>('fechada');
+  const [gaveta, setGaveta] = useState<'fechada' | 'escolha' | 'anotar' | 'gasto'>('fechada');
   const [texto, setTexto] = useState('');
   const [enviado, setEnviado] = useState(false);
+  const [gastoAnotado, setGastoAnotado] = useState(false);
+  const relogioAviso = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   if (SEM_BARRA.some((c) => caminho.startsWith(c))) return null;
+
+  const emFinancas = caminho.startsWith('/financas');
+  const itens = emFinancas ? ITENS_FINANCAS : ITENS;
+
+  const avisarGasto = () => {
+    setGastoAnotado(true);
+    clearTimeout(relogioAviso.current);
+    relogioAviso.current = setTimeout(() => setGastoAnotado(false), 2200);
+  };
 
   const fechar = () => {
     setGaveta('fechada');
@@ -55,7 +78,7 @@ export default function BarraNavegacao() {
     <>
       <nav className="nav" aria-label="Navegação principal">
         <div className="nav-dentro">
-          {ITENS.map((item) =>
+          {itens.map((item) =>
             item ? (
               <Link
                 key={item.href}
@@ -67,7 +90,13 @@ export default function BarraNavegacao() {
                 {item.rotulo}
               </Link>
             ) : (
-              <button key="mais" className="nav-mais" aria-label="Criar ou anotar" onClick={() => setGaveta('escolha')}>
+              <button
+                key="mais"
+                className="nav-mais"
+                style={emFinancas ? { background: 'var(--lagoa)' } : undefined}
+                aria-label={emFinancas ? 'Anotar gasto' : 'Criar ou anotar'}
+                onClick={() => setGaveta(emFinancas ? 'gasto' : 'escolha')}
+              >
                 <IconeMais />
               </button>
             ),
@@ -75,7 +104,10 @@ export default function BarraNavegacao() {
         </div>
       </nav>
 
-      {gaveta !== 'fechada' && (
+      {gaveta === 'gasto' && <GavetaGasto onFechar={fechar} onSalvo={avisarGasto} />}
+      {gastoAnotado && <div className="aviso-flutuante" role="status">Gasto anotado</div>}
+
+      {(gaveta === 'escolha' || gaveta === 'anotar') && (
         <div className="fundo-escuro" role="dialog" aria-modal="true" aria-labelledby="titulo-gaveta">
           <button className="fechar-area" aria-label="Fechar" onClick={fechar} />
           <div className="gaveta">
@@ -89,6 +121,13 @@ export default function BarraNavegacao() {
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <strong>Anotar rápido</strong>
                     <span>Jogue na caixa de entrada para ver depois</span>
+                  </span>
+                </button>
+                <button className="opcao opcao-linha" style={{ background: 'var(--menta)' }} onClick={() => setGaveta('gasto')}>
+                  <span className="bola"><IconeCarteira tamanho={22} /></span>
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <strong>Anotar gasto</strong>
+                    <span>Valor, categoria e se já pagou</span>
                   </span>
                 </button>
                 <div className="duas-colunas">

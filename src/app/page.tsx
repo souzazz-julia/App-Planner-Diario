@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import LinhaDoTempo from '@/components/LinhaDoTempo';
 import MinhasListas from '@/components/MinhasListas';
-import { IconeCeu, IconeCheck, IconeDesfazer, IconeRelogio, IconeSino } from '@/components/Icones';
+import { IconeCarteira, IconeCeu, IconeCheck, IconeDesfazer, IconeRelogio, IconeSino } from '@/components/Icones';
 import {
   DIAS_CURTOS, MESES, dataCurta, dataPorExtenso, deIso, diasDaSemana, ehDia, formatarLitros, isoDia, paraMinutos, saudacao,
 } from '@/lib/datas';
@@ -111,9 +111,15 @@ export default function Hoje() {
     <main className="tela">
       <div className="linha-topo">
         <span className="data-topo">{dataPorExtenso(dataVista)}</span>
-        <Link href="/lembretes" className="botao-icone" style={{ background: 'var(--lotus)' }} aria-label="Lembretes">
-          <IconeSino />
-        </Link>
+        <div className="grupo-topo">
+          <Link href="/lembretes" className="botao-icone" style={{ background: 'var(--lotus)' }} aria-label="Lembretes">
+            <IconeSino />
+          </Link>
+          <Link href="/financas" className="botao-modo" style={{ background: 'var(--menta)' }}>
+            <IconeCarteira tamanho={20} />
+            Finanças
+          </Link>
+        </div>
       </div>
 
       <div className="saudacao">

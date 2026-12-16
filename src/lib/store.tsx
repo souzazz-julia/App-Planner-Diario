@@ -77,6 +77,28 @@ export interface Passeio {
   feito: boolean;
 }
 
+export type TipoLancamento = 'saida' | 'entrada';
+export type RepeticaoLancamento = { tipo: 'mensal' } | { tipo: 'parcelas'; total: number };
+
+export interface Lancamento {
+  id: string;
+  tipo: TipoLancamento;
+  descricao: string;
+  valor: number; // em centavos (R$ 42,90 = 4290)
+  dia: string; // "2026-12-16": dia do gasto (ou do vencimento, no caso de contas)
+  categoria: string;
+  pago: boolean; // saída: já paguei; entrada: já recebi (só para quem não se repete)
+  cartao?: boolean; // compra no cartão: entra na fatura, não na lista do mês
+  repete?: RepeticaoLancamento | null; // todo mês ou parcelado (o valor é o de cada parcela)
+  pagosEm?: string[]; // quem se repete: meses ("2026-12") em que já foi pago
+}
+
+export interface Financas {
+  lancamentos: Lancamento[];
+  cartao: { fechamento: number; vencimento: number }; // dias do mês
+  faturasPagas: string[]; // meses de vencimento ("2026-12") cuja fatura já foi paga
+}
+
 export interface Dados {
   ajustes: {
     nome: string;
@@ -92,6 +114,7 @@ export interface Dados {
   compras: ItemCompra[];
   midias: Midia[];
   passeios: Passeio[];
+  financas: Financas;
 }
 
 const CHAVE = 'planner-diario:v1';
@@ -106,6 +129,7 @@ const INICIAL: Dados = {
   compras: [],
   midias: [],
   passeios: [],
+  financas: { lancamentos: [], cartao: { fechamento: 18, vencimento: 25 }, faturasPagas: [] },
 };
 
 function carregar(): Dados {
@@ -123,6 +147,11 @@ function carregar(): Dados {
       compras: d.compras ?? [],
       midias: d.midias ?? [],
       passeios: d.passeios ?? [],
+      financas: {
+        lancamentos: d.financas?.lancamentos ?? [],
+        cartao: { ...INICIAL.financas.cartao, ...d.financas?.cartao },
+        faturasPagas: d.financas?.faturasPagas ?? [],
+      },
     };
   } catch {
     return INICIAL;
@@ -136,6 +165,9 @@ interface Contexto {
   /** Dia escolhido na semana da tela Hoje (null = hoje). Não fica salvo: ao reabrir o app, volta para hoje. */
   diaEscolhido: string | null;
   escolherDia: (iso: string | null) => void;
+  /** Mês escolhido nas telas de Finanças ("2026-12"; null = mês atual). Também não fica salvo. */
+  mesFinancas: string | null;
+  escolherMes: (mes: string | null) => void;
 }
 
 const PlannerContext = createContext<Contexto | null>(null);
@@ -144,6 +176,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const [dados, setDados] = useState<Dados>(INICIAL);
   const [pronto, setPronto] = useState(false);
   const [diaEscolhido, escolherDia] = useState<string | null>(null);
+  const [mesFinancas, escolherMes] = useState<string | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carrega o que ficou salvo no aparelho
@@ -163,7 +196,11 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  return <PlannerContext.Provider value={{ dados, pronto, atualizar, diaEscolhido, escolherDia }}>{children}</PlannerContext.Provider>;
+  return (
+    <PlannerContext.Provider value={{ dados, pronto, atualizar, diaEscolhido, escolherDia, mesFinancas, escolherMes }}>
+      {children}
+    </PlannerContext.Provider>
+  );
 }
 
 export function usePlanner(): Contexto {

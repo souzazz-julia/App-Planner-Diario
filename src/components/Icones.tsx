@@ -95,7 +95,19 @@ export const IconeSacola = ({ tamanho = 22, espessura = 2 }: P) => (
 export const IconeVoltar = ({ tamanho = 20, espessura = 2.4 }: P) => (
   <svg {...base(tamanho, espessura)}><path d="M15 5l-7 7 7 7" /></svg>
 );
-export const IconeClaquete = ({ tamanho = 22, espessura = 2 }: P) => (
+export const IconeAvancar = ({ tamanho = 20, espessura = 2.4 }: P) => (
+  <svg {...base(tamanho, espessura)}><path d="M9 5l7 7-7 7" /></svg>
+);
+export const IconeCarteira = ({ tamanho = 22, espessura = 2 }: P) => (
+  <svg {...base(tamanho, espessura)}><path d="M4 7a2 2 0 0 1 2-2h11v4" /><rect x="3" y="8" width="18" height="12" rx="3" /><path d="M16 14h2" /></svg>
+);
+export const IconeCartao = ({ tamanho = 22, espessura = 2 }: P) => (
+  <svg {...base(tamanho, espessura)}><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10.5h18M7 15h4" /></svg>
+);
+export const IconePizza = ({ tamanho = 22, espessura = 2 }: P) => (
+  <svg {...base(tamanho, espessura)}><path d="M12 3a9 9 0 1 0 9 9h-9z" /><path d="M15 3.5A9 9 0 0 1 20.5 9H15z" /></svg>
+);
+export const IconeClaquete =({ tamanho = 22, espessura = 2 }: P) => (
   <svg {...base(tamanho, espessura)}><path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><path d="M3.4 7.1l15.8-2.8.7 3.9-15.8 2.8z" /><path d="M8.2 6.3l2.4 3.1M13.2 5.4l2.4 3.1" /></svg>
 );
 export const IconeDado = ({ tamanho = 20, espessura = 2 }: P) => (

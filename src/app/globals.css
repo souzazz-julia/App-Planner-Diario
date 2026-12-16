@@ -429,3 +429,42 @@ button.dia.hoje { background: var(--lirio); }
   color: var(--tinta); font-size: 16px; font-weight: 800;
 }
 .botao-texto { height: 44px; border: none; background: none; color: var(--suave); font-size: 15px; font-weight: 800; }
+
+/* Finanças */
+.linha-topo { gap: 8px; }
+.data-topo { min-width: 0; }
+.grupo-topo { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.botao-modo {
+  height: 44px; padding: 0 16px; border-radius: 22px; border: none; display: flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 800; color: var(--tinta); text-decoration: none; flex-shrink: 0;
+}
+.seletor-mes { display: flex; align-items: center; justify-content: space-between; }
+.seletor-mes strong { font-size: 17px; font-weight: 800; text-transform: capitalize; }
+.sobra { font-size: 36px; font-weight: 800; line-height: 1; }
+.sobra.negativa { color: var(--rosa-forte); }
+.barra-balanco { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--cinza); }
+.barra-balanco span { display: block; height: 100%; }
+.legenda-balanco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.legenda-balanco small { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--suave); }
+.legenda-balanco strong { display: block; margin-top: 2px; font-size: 14px; font-weight: 800; }
+.ponto-legenda { width: 10px; height: 10px; border-radius: 5px; flex-shrink: 0; }
+.bola-cat {
+  width: 40px; height: 40px; border-radius: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800;
+}
+.texto-lanc {
+  flex: 1; min-width: 0; border: none; background: none; padding: 10px 0; text-align: left; color: inherit;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.texto-lanc strong { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.texto-lanc span { font-size: 12px; font-weight: 600; color: var(--suave); }
+.valor-lanc { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; padding: 6px 0; }
+.valor-lanc strong { font-size: 15px; font-weight: 800; }
+.valor-lanc.entrada strong { color: #2E6B40; }
+.status-lanc { min-height: 32px; padding: 0 10px; border-radius: 10px; border: none; font-size: 12px; font-weight: 800; color: var(--tinta); }
+.barra-categoria { height: 14px; border-radius: 7px; background: var(--cinza); overflow: hidden; }
+.barra-categoria span { display: block; height: 100%; border-radius: 7px; }
+.aviso-flutuante {
+  position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 25;
+  background: var(--tinta); color: #FFFFFF; font-size: 14px; font-weight: 700; border-radius: 22px; padding: 12px 22px; white-space: nowrap;
+}
