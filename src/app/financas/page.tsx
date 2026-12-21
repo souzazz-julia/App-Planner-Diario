@@ -114,7 +114,7 @@ export default function Mes() {
                       {l.parcela ? ` · parcela ${l.parcela}` : l.lanc?.repete ? ' · todo mês' : ''}
                     </span>
                   </button>
-                  <div className={`valor-lanc${l.tipo === 'entrada' ? ' entrada' : ''}`}>
+                  <div className={`valor-lanc${l.tipo === 'entrada' ? ' recebe' : ''}`}>
                     <strong>
                       {l.tipo === 'entrada' ? '+ ' : '− '}
                       {dinheiro(l.valor)}

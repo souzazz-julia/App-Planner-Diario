@@ -460,7 +460,7 @@ button.dia.hoje { background: var(--lirio); }
 .texto-lanc span { font-size: 12px; font-weight: 600; color: var(--suave); }
 .valor-lanc { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; padding: 6px 0; }
 .valor-lanc strong { font-size: 15px; font-weight: 800; }
-.valor-lanc.entrada strong { color: #2E6B40; }
+.valor-lanc.recebe strong { color: #2E6B40; }
 .status-lanc { min-height: 32px; padding: 0 10px; border-radius: 10px; border: none; font-size: 12px; font-weight: 800; color: var(--tinta); }
 .barra-categoria { height: 14px; border-radius: 7px; background: var(--cinza); overflow: hidden; }
 .barra-categoria span { display: block; height: 100%; border-radius: 7px; }
