@@ -24,7 +24,7 @@ export default function Mes() {
 
   const mes = mesFinancas ?? mesDe(isoDia(agora));
   const saldo = saldosAte(dados.financas, mes).get(mes)!;
-  const { resumo, abertura, manual, fechamento } = saldo;
+  const { resumo, abertura, manual, fechamento, agora: noBanco } = saldo;
   const { entradas, gasto, aPagar, sobra } = resumo;
 
   // A barra mostra de onde veio o dinheiro: gasto, ainda vai gastar e o que fica
@@ -77,7 +77,14 @@ export default function Mes() {
             <strong>{dinheiro(abertura)}</strong>
             <span className="corrigir">Corrigir</span>
           </button>
-        ) : (
+        ) : null}
+        {!corrigindo && (
+          <div className="linha-abertura" style={{ cursor: 'default' }}>
+            <span>Deveria estar no banco agora</span>
+            <strong>{dinheiro(noBanco)}</strong>
+          </div>
+        )}
+        {corrigindo && (
           <div className="correcao-abertura">
             <label className="texto-suave" htmlFor="abertura">
               Quanto você tinha no banco no começo deste mês? O que for diferente do mês passado (rendimento, centavos) fica acertado.

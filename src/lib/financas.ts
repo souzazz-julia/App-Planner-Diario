@@ -141,6 +141,7 @@ export interface LinhaMes {
 export interface ResumoMes {
   linhas: LinhaMes[];
   entradas: number;
+  recebido: number; // entradas que já caíram
   gasto: number; // já pago
   aPagar: number; // ainda vai pagar
   sobra: number; // entradas - tudo o que sai no mês
@@ -179,9 +180,10 @@ export function resumoDoMes(f: Financas, mes: string): ResumoMes {
 
   const saidas = linhas.filter((l) => l.tipo !== 'entrada');
   const entradas = somar(linhas.filter((l) => l.tipo === 'entrada'));
+  const recebido = somar(linhas.filter((l) => l.tipo === 'entrada' && l.pago));
   const gasto = somar(saidas.filter((l) => l.pago));
   const aPagar = somar(saidas.filter((l) => !l.pago));
-  return { linhas, entradas, gasto, aPagar, sobra: entradas - gasto - aPagar };
+  return { linhas, entradas, recebido, gasto, aPagar, sobra: entradas - gasto - aPagar };
 }
 
 // ---------- Saldo que passa de um mês para o outro ----------
@@ -191,6 +193,7 @@ export interface SaldoMes {
   manual: boolean; // true se foi corrigido à mão
   resumo: ResumoMes;
   fechamento: number; // abertura + sobra do mês: com quanto termina
+  agora: number; // abertura + só o que já caiu e já foi pago: o que deveria estar no banco hoje
 }
 
 /**
@@ -212,7 +215,7 @@ export function saldosAte(f: Financas, ate: string): Map<string, SaldoMes> {
     const abertura = manual ? f.aberturas[m] : anterior;
     const resumo = resumoDoMes(f, m);
     const fechamento = abertura + resumo.sobra;
-    saldos.set(m, { abertura, manual, resumo, fechamento });
+    saldos.set(m, { abertura, manual, resumo, fechamento, agora: abertura + resumo.recebido - resumo.gasto });
     anterior = fechamento;
   }
   return saldos;
