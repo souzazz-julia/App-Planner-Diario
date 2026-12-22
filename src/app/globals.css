@@ -462,6 +462,13 @@ button.dia.hoje { background: var(--lirio); }
 .valor-lanc strong { font-size: 15px; font-weight: 800; }
 .valor-lanc.recebe strong { color: #2E6B40; }
 .status-lanc { min-height: 32px; padding: 0 10px; border-radius: 10px; border: none; font-size: 12px; font-weight: 800; color: var(--tinta); }
+.linha-abertura {
+  display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; border: none; background: none; padding: 0; text-align: left; color: inherit;
+  font-size: 13px; font-weight: 700;
+}
+.linha-abertura span { color: var(--suave); }
+.linha-abertura .corrigir { margin-left: auto; text-decoration: underline; color: var(--tinta); font-weight: 800; }
+.correcao-abertura { display: flex; flex-direction: column; gap: 8px; }
 .barra-categoria { height: 14px; border-radius: 7px; background: var(--cinza); overflow: hidden; }
 .barra-categoria span { display: block; height: 100%; border-radius: 7px; }
 .aviso-flutuante {

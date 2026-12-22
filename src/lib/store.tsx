@@ -97,6 +97,7 @@ export interface Financas {
   lancamentos: Lancamento[];
   cartao: { fechamento: number; vencimento: number }; // dias do mês
   faturasPagas: string[]; // meses de vencimento ("2026-12") cuja fatura já foi paga
+  aberturas: Record<string, number>; // saldo com que o mês começou, corrigido à mão (centavos); sem isso, vem do mês anterior
 }
 
 export interface Dados {
@@ -129,7 +130,7 @@ const INICIAL: Dados = {
   compras: [],
   midias: [],
   passeios: [],
-  financas: { lancamentos: [], cartao: { fechamento: 18, vencimento: 25 }, faturasPagas: [] },
+  financas: { lancamentos: [], cartao: { fechamento: 18, vencimento: 25 }, faturasPagas: [], aberturas: {} },
 };
 
 function carregar(): Dados {
@@ -151,6 +152,7 @@ function carregar(): Dados {
         lancamentos: d.financas?.lancamentos ?? [],
         cartao: { ...INICIAL.financas.cartao, ...d.financas?.cartao },
         faturasPagas: d.financas?.faturasPagas ?? [],
+        aberturas: d.financas?.aberturas ?? {},
       },
     };
   } catch {

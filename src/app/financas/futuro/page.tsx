@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import CabecalhoFinancas from '@/components/CabecalhoFinancas';
 import { isoDia } from '@/lib/datas';
-import { dinheiro, mesDe, nomeDoMes, parcelasDoMes, resumoDoMes, somarMeses } from '@/lib/financas';
+import { dinheiro, mesDe, nomeDoMes, parcelasDoMes, saldosAte, somarMeses } from '@/lib/financas';
 import { useAgora, usePlanner } from '@/lib/store';
 
 const MESES_A_FRENTE = 6;
@@ -16,16 +16,17 @@ export default function Futuro() {
 
   const atual = mesDe(isoDia(agora));
   const meses = Array.from({ length: MESES_A_FRENTE }, (_, i) => somarMeses(atual, i + 1));
+  const saldos = saldosAte(dados.financas, meses[meses.length - 1]);
 
   return (
     <main className="tela">
       <CabecalhoFinancas titulo="Futuro" />
       <p className="texto-suave" style={{ fontSize: 13, lineHeight: 1.4, margin: 0 }}>
-        Sobra prevista é o que entra menos o que já está marcado para sair: contas que se repetem, parcelas e a fatura do cartão. O resto entra conforme você anota.
+        O saldo previsto leva em conta o que sobra de cada mês anterior, mais o que entra e menos o que já está marcado para sair: contas que se repetem, parcelas e a fatura do cartão. O resto entra conforme você anota.
       </p>
 
       {meses.map((mes) => {
-        const r = resumoDoMes(dados.financas, mes);
+        const { resumo: r, fechamento } = saldos.get(mes)!;
         const parcelas = parcelasDoMes(dados.financas, mes);
         return (
           <Link
@@ -38,9 +39,9 @@ export default function Futuro() {
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
               <strong style={{ fontSize: 17, fontWeight: 800, textTransform: 'capitalize' }}>{nomeDoMes(mes)}</strong>
               <div style={{ textAlign: 'right' }}>
-                <div className="texto-suave">sobra prevista</div>
-                <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.1, color: r.sobra < 0 ? 'var(--rosa-forte)' : undefined }}>
-                  {dinheiro(r.sobra)}
+                <div className="texto-suave">saldo previsto no fim</div>
+                <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.1, color: fechamento < 0 ? 'var(--rosa-forte)' : undefined }}>
+                  {dinheiro(fechamento)}
                 </div>
               </div>
             </div>

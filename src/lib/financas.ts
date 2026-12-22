@@ -34,6 +34,19 @@ export function paraCentavos(texto: string): number | null {
   return centavos > 0 ? centavos : null;
 }
 
+/** Saldo que pode ser negativo ou zero: "-1.234,56" -> -123456. Devolve null se não for um valor. */
+export function paraSaldo(texto: string): number | null {
+  const t = texto.trim();
+  const negativo = t.startsWith('-') || t.startsWith('−');
+  const corpo = (negativo ? t.slice(1) : t).trim();
+  if (/^(R\$)?\s*0([.,]0{1,2})?$/.test(corpo)) return 0;
+  const c = paraCentavos(corpo);
+  return c === null ? null : negativo ? -c : c;
+}
+
+/** -123456 -> "-1234,56" (para preencher o campo) */
+export const paraCampo = (centavos: number): string => (centavos / 100).toFixed(2).replace('.', ',');
+
 // ---------- Meses ("2026-12") ----------
 
 export const mesDe = (iso: string): string => iso.slice(0, 7);
@@ -169,6 +182,40 @@ export function resumoDoMes(f: Financas, mes: string): ResumoMes {
   const gasto = somar(saidas.filter((l) => l.pago));
   const aPagar = somar(saidas.filter((l) => !l.pago));
   return { linhas, entradas, gasto, aPagar, sobra: entradas - gasto - aPagar };
+}
+
+// ---------- Saldo que passa de um mês para o outro ----------
+
+export interface SaldoMes {
+  abertura: number; // com quanto o mês começa
+  manual: boolean; // true se foi corrigido à mão
+  resumo: ResumoMes;
+  fechamento: number; // abertura + sobra do mês: com quanto termina
+}
+
+/**
+ * Saldo de cada mês até `ate`. Cada mês começa com o que o anterior terminou,
+ * a não ser que você tenha corrigido a abertura daquele mês (rendimento, centavos, etc.).
+ * Começa no último mês corrigido ou, se nunca corrigiu, no primeiro mês com lançamento (saldo zero).
+ */
+export function saldosAte(f: Financas, ate: string): Map<string, SaldoMes> {
+  const corrigidos = Object.keys(f.aberturas).filter((m) => m <= ate).sort();
+  let inicio = corrigidos[corrigidos.length - 1];
+  if (!inicio) {
+    const primeiros = f.lancamentos.map((l) => mesDe(l.dia)).sort();
+    inicio = primeiros[0] && primeiros[0] < ate ? primeiros[0] : ate;
+  }
+  const saldos = new Map<string, SaldoMes>();
+  let anterior = 0;
+  for (let m = inicio; m <= ate; m = somarMeses(m, 1)) {
+    const manual = m in f.aberturas;
+    const abertura = manual ? f.aberturas[m] : anterior;
+    const resumo = resumoDoMes(f, m);
+    const fechamento = abertura + resumo.sobra;
+    saldos.set(m, { abertura, manual, resumo, fechamento });
+    anterior = fechamento;
+  }
+  return saldos;
 }
 
 /** Marca ou desmarca como pago (ou recebido) uma linha do mês. */

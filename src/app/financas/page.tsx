@@ -6,7 +6,7 @@ import CabecalhoFinancas from '@/components/CabecalhoFinancas';
 import GavetaGasto from '@/components/GavetaGasto';
 import SeletorMes from '@/components/SeletorMes';
 import { dataCurta, deIso, isoDia } from '@/lib/datas';
-import { alternarPago, corDaCategoria, dinheiro, mesDe, resumoDoMes, somarMeses, type LinhaMes } from '@/lib/financas';
+import { alternarPago, corDaCategoria, dinheiro, mesDe, paraCampo, paraSaldo, saldosAte, somarMeses, type LinhaMes } from '@/lib/financas';
 import { type Lancamento, useAgora, usePlanner } from '@/lib/store';
 
 type Filtro = 'todos' | 'pagos' | 'apagar';
@@ -17,24 +17,42 @@ export default function Mes() {
   const agora = useAgora(60000);
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [editando, setEditando] = useState<Lancamento | null>(null);
+  const [corrigindo, setCorrigindo] = useState(false);
+  const [textoAbertura, setTextoAbertura] = useState('');
 
   if (!pronto || !agora) return <main className="carregando" />;
 
   const mes = mesFinancas ?? mesDe(isoDia(agora));
-  const resumo = resumoDoMes(dados.financas, mes);
+  const saldo = saldosAte(dados.financas, mes).get(mes)!;
+  const { resumo, abertura, manual, fechamento } = saldo;
   const { entradas, gasto, aPagar, sobra } = resumo;
 
-  // A barra mostra de onde veio o dinheiro: gasto, ainda vai gastar e o que sobra
-  const base = Math.max(entradas, gasto + aPagar);
+  // A barra mostra de onde veio o dinheiro: gasto, ainda vai gastar e o que fica
+  const base = Math.max(abertura + entradas, gasto + aPagar);
   const pct = (v: number) => (base > 0 ? `${(Math.max(v, 0) / base) * 100}%` : '0%');
+
+  const abrirCorrecao = () => {
+    setTextoAbertura(paraCampo(abertura));
+    setCorrigindo(true);
+  };
+  const novaAbertura = paraSaldo(textoAbertura);
+  const guardarAbertura = (valor: number | null) => {
+    atualizar((d) => {
+      const aberturas = { ...d.financas.aberturas };
+      if (valor === null) delete aberturas[mes];
+      else aberturas[mes] = valor;
+      return { ...d, financas: { ...d.financas, aberturas } };
+    });
+    setCorrigindo(false);
+  };
 
   const linhas = resumo.linhas.filter((l) => (filtro === 'todos' ? true : filtro === 'pagos' ? l.pago : !l.pago));
 
   const alternar = (l: LinhaMes) => atualizar((d) => ({ ...d, financas: alternarPago(d.financas, l, mes) }));
   const abrir = (l: LinhaMes) => (l.lanc ? setEditando(l.lanc) : router.push('/financas/cartao'));
 
-  const rotuloStatus = (l: LinhaMes) =>
-    l.tipo === 'entrada' ? (l.pago ? 'recebido' : 'vai receber') : l.pago ? 'pago' : 'vai pagar';
+  // Entrada que já caiu não precisa de aviso; só as que ainda vão chegar
+  const rotuloStatus = (l: LinhaMes) => (l.tipo === 'entrada' ? 'vai receber' : l.pago ? 'pago' : 'vai pagar');
 
   const filtros: [Filtro, string][] = [
     ['todos', 'Todos'],
@@ -49,18 +67,57 @@ export default function Mes() {
 
       <section className="card-branco" aria-label="Balanço do mês">
         <div className="cabecalho-card">
-          <span className="texto-suave">Sobra do mês</span>
+          <span className="texto-suave">Saldo no fim do mês</span>
           <span className="etiqueta" style={{ background: 'var(--cinza)' }}>Entrou {dinheiro(entradas)}</span>
         </div>
-        <div className={`sobra${sobra < 0 ? ' negativa' : ''}`}>{dinheiro(sobra)}</div>
+        <div className={`sobra${fechamento < 0 ? ' negativa' : ''}`}>{dinheiro(fechamento)}</div>
+        {!corrigindo ? (
+          <button className="linha-abertura" onClick={abrirCorrecao}>
+            <span>{manual ? 'Começou o mês com (ajustado)' : 'Começou o mês com'}</span>
+            <strong>{dinheiro(abertura)}</strong>
+            <span className="corrigir">Corrigir</span>
+          </button>
+        ) : (
+          <div className="correcao-abertura">
+            <label className="texto-suave" htmlFor="abertura">
+              Quanto você tinha no banco no começo deste mês? O que for diferente do mês passado (rendimento, centavos) fica acertado.
+            </label>
+            <input
+              id="abertura"
+              className="entrada menor"
+              inputMode="decimal"
+              value={textoAbertura}
+              onChange={(e) => setTextoAbertura(e.target.value)}
+              placeholder="0,00"
+            />
+            <div className="fichas">
+              <button
+                className="ficha on"
+                style={{ background: 'var(--menta)', height: 40, opacity: novaAbertura === null ? 0.5 : 1 }}
+                disabled={novaAbertura === null}
+                onClick={() => guardarAbertura(novaAbertura)}
+              >
+                Salvar
+              </button>
+              {manual && (
+                <button className="ficha" style={{ height: 40 }} onClick={() => guardarAbertura(null)}>
+                  Voltar ao automático
+                </button>
+              )}
+              <button className="ficha" style={{ height: 40 }} onClick={() => setCorrigindo(false)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
         <div
           className="barra-balanco"
           role="img"
-          aria-label={`Já gastou ${dinheiro(gasto)}, ainda vai gastar ${dinheiro(aPagar)} e sobra ${dinheiro(Math.max(sobra, 0))}`}
+          aria-label={`Já gastou ${dinheiro(gasto)}, ainda vai gastar ${dinheiro(aPagar)} e fica ${dinheiro(Math.max(fechamento, 0))}`}
         >
           <span style={{ width: pct(gasto), background: 'var(--lagoa)' }} />
           <span style={{ width: pct(aPagar), background: 'var(--lotus)' }} />
-          <span style={{ width: pct(sobra), background: 'var(--menta)' }} />
+          <span style={{ width: pct(fechamento), background: 'var(--menta)' }} />
         </div>
         <div className="legenda-balanco">
           <div>
@@ -72,7 +129,7 @@ export default function Mes() {
             <strong>{dinheiro(aPagar)}</strong>
           </div>
           <div>
-            <small><span className="ponto-legenda" style={{ background: 'var(--menta)' }} />Sobra</small>
+            <small><span className="ponto-legenda" style={{ background: 'var(--menta)' }} />Resultado</small>
             <strong>{dinheiro(sobra)}</strong>
           </div>
         </div>
@@ -119,6 +176,7 @@ export default function Mes() {
                       {l.tipo === 'entrada' ? '+ ' : '− '}
                       {dinheiro(l.valor)}
                     </strong>
+                    {(l.tipo !== 'entrada' || !l.pago) && (
                     <button
                       className="status-lanc"
                       style={{ background: l.pago ? 'var(--menta)' : l.tipo === 'entrada' ? '#FFE3A3' : 'var(--lotus)' }}
@@ -127,6 +185,7 @@ export default function Mes() {
                     >
                       {rotuloStatus(l)}
                     </button>
+                    )}
                   </div>
                 </div>
               </div>
