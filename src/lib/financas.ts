@@ -79,7 +79,12 @@ export function diaNoMes(mes: string, dia: number): string {
 
 export interface Ocorrencia {
   chave: string;
-  lanc: Lancamento;
+  mes: string;
+  lanc: Lancamento; // o lançamento original
+  // Valores deste mês (podem ter sido mudados só para ele)
+  descricao: string;
+  valor: number;
+  categoria: string;
   dia: string;
   pago: boolean;
   parcela?: string; // "3/6"
@@ -90,16 +95,24 @@ export function ocorrenciasDoMes(lancamentos: Lancamento[], mes: string): Ocorre
   for (const l of lancamentos) {
     const inicio = mesDe(l.dia);
     if (!l.repete) {
-      if (inicio === mes) saida.push({ chave: `${l.id}@${mes}`, lanc: l, dia: l.dia, pago: l.pago });
+      if (inicio === mes) {
+        saida.push({ chave: `${l.id}@${mes}`, mes, lanc: l, descricao: l.descricao, valor: l.valor, categoria: l.categoria, dia: l.dia, pago: l.pago });
+      }
       continue;
     }
     const n = distanciaMeses(inicio, mes);
     if (n < 0) continue;
     if (l.repete.tipo === 'parcelas' && n >= l.repete.total) continue;
+    const exc = l.excecoes?.[mes];
+    if (exc?.removido) continue;
     saida.push({
       chave: `${l.id}@${mes}`,
+      mes,
       lanc: l,
-      dia: diaNoMes(mes, Number(l.dia.slice(8))),
+      descricao: exc?.descricao ?? l.descricao,
+      valor: exc?.valor ?? l.valor,
+      categoria: exc?.categoria ?? l.categoria,
+      dia: exc?.dia ?? diaNoMes(mes, Number(l.dia.slice(8))),
       pago: (l.pagosEm ?? []).includes(mes),
       parcela: l.repete.tipo === 'parcelas' ? `${n + 1}/${l.repete.total}` : undefined,
     });
@@ -141,7 +154,6 @@ export interface LinhaMes {
 export interface ResumoMes {
   linhas: LinhaMes[];
   entradas: number;
-  recebido: number; // entradas que já caíram
   gasto: number; // já pago
   aPagar: number; // ainda vai pagar
   sobra: number; // entradas - tudo o que sai no mês
@@ -153,18 +165,18 @@ export function resumoDoMes(f: Financas, mes: string): ResumoMes {
     mes,
   ).map((o) => ({
     chave: o.chave,
-    titulo: o.lanc.descricao,
+    titulo: o.descricao,
     dia: o.dia,
-    valor: o.lanc.valor,
+    valor: o.valor,
     tipo: o.lanc.tipo,
-    categoria: o.lanc.categoria,
+    categoria: o.categoria,
     pago: o.pago,
     parcela: o.parcela,
     lanc: o.lanc,
   }));
 
   // As compras do cartão aparecem no mês como uma linha só: a fatura, no dia do vencimento
-  const totalFatura = somar(comprasDaFatura(f, mes).map((o) => ({ valor: o.lanc.valor })));
+  const totalFatura = somar(comprasDaFatura(f, mes));
   if (totalFatura > 0) {
     linhas.push({
       chave: `fatura@${mes}`,
@@ -180,10 +192,9 @@ export function resumoDoMes(f: Financas, mes: string): ResumoMes {
 
   const saidas = linhas.filter((l) => l.tipo !== 'entrada');
   const entradas = somar(linhas.filter((l) => l.tipo === 'entrada'));
-  const recebido = somar(linhas.filter((l) => l.tipo === 'entrada' && l.pago));
   const gasto = somar(saidas.filter((l) => l.pago));
   const aPagar = somar(saidas.filter((l) => !l.pago));
-  return { linhas, entradas, recebido, gasto, aPagar, sobra: entradas - gasto - aPagar };
+  return { linhas, entradas, gasto, aPagar, sobra: entradas - gasto - aPagar };
 }
 
 // ---------- Saldo que passa de um mês para o outro ----------
@@ -193,7 +204,6 @@ export interface SaldoMes {
   manual: boolean; // true se foi corrigido à mão
   resumo: ResumoMes;
   fechamento: number; // abertura + sobra do mês: com quanto termina
-  agora: number; // abertura + só o que já caiu e já foi pago: o que deveria estar no banco hoje
 }
 
 /**
@@ -215,7 +225,7 @@ export function saldosAte(f: Financas, ate: string): Map<string, SaldoMes> {
     const abertura = manual ? f.aberturas[m] : anterior;
     const resumo = resumoDoMes(f, m);
     const fechamento = abertura + resumo.sobra;
-    saldos.set(m, { abertura, manual, resumo, fechamento, agora: abertura + resumo.recebido - resumo.gasto });
+    saldos.set(m, { abertura, manual, resumo, fechamento });
     anterior = fechamento;
   }
   return saldos;
@@ -244,7 +254,7 @@ export function alternarPago(f: Financas, linha: LinhaMes, mes: string): Financa
 export function gastosPorCategoria(f: Financas, mes: string): { nome: string; total: number }[] {
   const porNome = new Map<string, number>();
   for (const o of ocorrenciasDoMes(f.lancamentos.filter((l) => l.tipo === 'saida'), mes)) {
-    porNome.set(o.lanc.categoria, (porNome.get(o.lanc.categoria) ?? 0) + o.lanc.valor);
+    porNome.set(o.categoria, (porNome.get(o.categoria) ?? 0) + o.valor);
   }
   return [...porNome.entries()].map(([nome, total]) => ({ nome, total })).sort((a, b) => b.total - a.total);
 }
@@ -253,7 +263,6 @@ export function gastosPorCategoria(f: Financas, mes: string): { nome: string; to
 export function parcelasDoMes(f: Financas, mes: string): number {
   return somar(
     ocorrenciasDoMes(f.lancamentos.filter((l) => l.tipo === 'saida'), mes)
-      .filter((o) => o.lanc.repete?.tipo === 'parcelas')
-      .map((o) => ({ valor: o.lanc.valor })),
+      .filter((o) => o.lanc.repete?.tipo === 'parcelas'),
   );
 }

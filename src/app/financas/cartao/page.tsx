@@ -11,14 +11,14 @@ import { type Financas, type Lancamento, useAgora, usePlanner } from '@/lib/stor
 export default function Cartao() {
   const { dados, pronto, atualizar, mesFinancas, escolherMes } = usePlanner();
   const agora = useAgora(60000);
-  const [editando, setEditando] = useState<Lancamento | null>(null);
+  const [editando, setEditando] = useState<{ lanc: Lancamento; mes: string } | null>(null);
 
   if (!pronto || !agora) return <main className="carregando" />;
 
   const f = dados.financas;
   const mes = mesFinancas ?? mesDe(isoDia(agora));
   const compras = comprasDaFatura(f, mes);
-  const total = somar(compras.map((o) => ({ valor: o.lanc.valor })));
+  const total = somar(compras);
   const paga = f.faturasPagas.includes(mes);
   const vence = diaNoMes(mes, f.cartao.vencimento);
   const mesFecha = f.cartao.vencimento > f.cartao.fechamento ? mes : somarMeses(mes, -1);
@@ -67,18 +67,18 @@ export default function Cartao() {
           {compras.map((o) => (
             <div key={o.chave} className="item-lista">
               <div className="linha-item" style={{ gap: 10 }}>
-                <span className="bola-cat" aria-hidden style={{ background: corDaCategoria(o.lanc.categoria) }}>
-                  {o.lanc.descricao.charAt(0).toUpperCase()}
+                <span className="bola-cat" aria-hidden style={{ background: corDaCategoria(o.categoria) }}>
+                  {o.descricao.charAt(0).toUpperCase()}
                 </span>
-                <button className="texto-lanc" onClick={() => setEditando(o.lanc)}>
-                  <strong>{o.lanc.descricao}</strong>
+                <button className="texto-lanc" onClick={() => setEditando({ lanc: o.lanc, mes: o.mes })}>
+                  <strong>{o.descricao}</strong>
                   <span>
-                    {dataCurta(deIso(o.dia))} · {o.lanc.categoria}
+                    {dataCurta(deIso(o.dia))} · {o.categoria}
                     {o.parcela ? ` · parcela ${o.parcela}` : ''}
                   </span>
                 </button>
                 <div className="valor-lanc">
-                  <strong>{dinheiro(o.lanc.valor)}</strong>
+                  <strong>{dinheiro(o.valor)}</strong>
                 </div>
               </div>
             </div>
@@ -88,7 +88,9 @@ export default function Cartao() {
 
       <ConfigCartao key={`${f.cartao.fechamento}-${f.cartao.vencimento}`} cartao={f.cartao} salvar={salvarDias} />
 
-      {editando && <GavetaGasto key={editando.id} inicial={editando} onFechar={() => setEditando(null)} />}
+      {editando && (
+        <GavetaGasto key={`${editando.lanc.id}@${editando.mes}`} inicial={editando.lanc} mes={editando.mes} onFechar={() => setEditando(null)} />
+      )}
     </main>
   );
 }

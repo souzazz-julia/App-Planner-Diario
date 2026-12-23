@@ -16,7 +16,7 @@ export default function Mes() {
   const { dados, pronto, atualizar, mesFinancas, escolherMes } = usePlanner();
   const agora = useAgora(60000);
   const [filtro, setFiltro] = useState<Filtro>('todos');
-  const [editando, setEditando] = useState<Lancamento | null>(null);
+  const [editando, setEditando] = useState<{ lanc: Lancamento; mes: string } | null>(null);
   const [corrigindo, setCorrigindo] = useState(false);
   const [textoAbertura, setTextoAbertura] = useState('');
 
@@ -24,7 +24,7 @@ export default function Mes() {
 
   const mes = mesFinancas ?? mesDe(isoDia(agora));
   const saldo = saldosAte(dados.financas, mes).get(mes)!;
-  const { resumo, abertura, manual, fechamento, agora: noBanco } = saldo;
+  const { resumo, abertura, manual, fechamento } = saldo;
   const { entradas, gasto, aPagar, sobra } = resumo;
 
   // A barra mostra de onde veio o dinheiro: gasto, ainda vai gastar e o que fica
@@ -49,7 +49,7 @@ export default function Mes() {
   const linhas = resumo.linhas.filter((l) => (filtro === 'todos' ? true : filtro === 'pagos' ? l.pago : !l.pago));
 
   const alternar = (l: LinhaMes) => atualizar((d) => ({ ...d, financas: alternarPago(d.financas, l, mes) }));
-  const abrir = (l: LinhaMes) => (l.lanc ? setEditando(l.lanc) : router.push('/financas/cartao'));
+  const abrir = (l: LinhaMes) => (l.lanc ? setEditando({ lanc: l.lanc, mes }) : router.push('/financas/cartao'));
 
   // Entrada que já caiu não precisa de aviso; só as que ainda vão chegar
   const rotuloStatus = (l: LinhaMes) => (l.tipo === 'entrada' ? 'vai receber' : l.pago ? 'pago' : 'vai pagar');
@@ -77,14 +77,7 @@ export default function Mes() {
             <strong>{dinheiro(abertura)}</strong>
             <span className="corrigir">Corrigir</span>
           </button>
-        ) : null}
-        {!corrigindo && (
-          <div className="linha-abertura" style={{ cursor: 'default' }}>
-            <span>Deveria estar no banco agora</span>
-            <strong>{dinheiro(noBanco)}</strong>
-          </div>
-        )}
-        {corrigindo && (
+        ) : (
           <div className="correcao-abertura">
             <label className="texto-suave" htmlFor="abertura">
               Quanto você tinha no banco no começo deste mês? O que for diferente do mês passado (rendimento, centavos) fica acertado.
@@ -201,7 +194,9 @@ export default function Mes() {
         </div>
       )}
 
-      {editando && <GavetaGasto key={editando.id} inicial={editando} onFechar={() => setEditando(null)} />}
+      {editando && (
+        <GavetaGasto key={`${editando.lanc.id}@${editando.mes}`} inicial={editando.lanc} mes={editando.mes} onFechar={() => setEditando(null)} />
+      )}
     </main>
   );
 }

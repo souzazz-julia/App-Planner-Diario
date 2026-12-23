@@ -80,6 +80,15 @@ export interface Passeio {
 export type TipoLancamento = 'saida' | 'entrada';
 export type RepeticaoLancamento = { tipo: 'mensal' } | { tipo: 'parcelas'; total: number };
 
+/** Mudança só de um mês de quem se repete (outro dia, outro nome, outro valor) ou o mês apagado. */
+export interface ExcecaoLancamento {
+  descricao?: string;
+  valor?: number;
+  categoria?: string;
+  dia?: string; // dia inteiro ("2026-12-09"), dentro do próprio mês
+  removido?: boolean;
+}
+
 export interface Lancamento {
   id: string;
   tipo: TipoLancamento;
@@ -91,6 +100,7 @@ export interface Lancamento {
   cartao?: boolean; // compra no cartão: entra na fatura, não na lista do mês
   repete?: RepeticaoLancamento | null; // todo mês ou parcelado (o valor é o de cada parcela)
   pagosEm?: string[]; // quem se repete: meses ("2026-12") em que já foi pago
+  excecoes?: Record<string, ExcecaoLancamento>; // quem se repete: mudanças de um mês só, pelo mês ("2026-12")
 }
 
 export interface Financas {
