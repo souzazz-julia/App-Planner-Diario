@@ -90,6 +90,22 @@ export interface Ocorrencia {
   parcela?: string; // "3/6"
 }
 
+/** Como a série se repete em `mes`: o lançamento original com as mudanças "deste mês em diante" já aplicadas. */
+export function serieEm(l: Lancamento, mes: string, incluindoEsteMes = true) {
+  let ef = { descricao: l.descricao, valor: l.valor, categoria: l.categoria, diaDoMes: Number(l.dia.slice(8)) };
+  for (const k of Object.keys(l.aPartirDe ?? {}).sort()) {
+    if (incluindoEsteMes ? k > mes : k >= mes) break;
+    const a = l.aPartirDe![k];
+    ef = {
+      descricao: a.descricao ?? ef.descricao,
+      valor: a.valor ?? ef.valor,
+      categoria: a.categoria ?? ef.categoria,
+      diaDoMes: a.dia ? Number(a.dia.slice(8)) : ef.diaDoMes,
+    };
+  }
+  return ef;
+}
+
 export function ocorrenciasDoMes(lancamentos: Lancamento[], mes: string): Ocorrencia[] {
   const saida: Ocorrencia[] = [];
   for (const l of lancamentos) {
@@ -103,16 +119,18 @@ export function ocorrenciasDoMes(lancamentos: Lancamento[], mes: string): Ocorre
     const n = distanciaMeses(inicio, mes);
     if (n < 0) continue;
     if (l.repete.tipo === 'parcelas' && n >= l.repete.total) continue;
+    if (l.fim && mes > l.fim) continue;
     const exc = l.excecoes?.[mes];
     if (exc?.removido) continue;
+    const serie = serieEm(l, mes);
     saida.push({
       chave: `${l.id}@${mes}`,
       mes,
       lanc: l,
-      descricao: exc?.descricao ?? l.descricao,
-      valor: exc?.valor ?? l.valor,
-      categoria: exc?.categoria ?? l.categoria,
-      dia: exc?.dia ?? diaNoMes(mes, Number(l.dia.slice(8))),
+      descricao: exc?.descricao ?? serie.descricao,
+      valor: exc?.valor ?? serie.valor,
+      categoria: exc?.categoria ?? serie.categoria,
+      dia: exc?.dia ?? diaNoMes(mes, serie.diaDoMes),
       pago: (l.pagosEm ?? []).includes(mes),
       parcela: l.repete.tipo === 'parcelas' ? `${n + 1}/${l.repete.total}` : undefined,
     });

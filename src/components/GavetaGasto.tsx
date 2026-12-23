@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { isoDia } from '@/lib/datas';
-import { CATEGORIAS, diaNoMes, mesDe, nomeDoMes, ocorrenciasDoMes, paraCentavos } from '@/lib/financas';
+import { CATEGORIAS, diaNoMes, mesDe, nomeDoMes, ocorrenciasDoMes, paraCentavos, serieEm, somarMeses } from '@/lib/financas';
 import { type ExcecaoLancamento, type Lancamento, type TipoLancamento, novoId, usePlanner } from '@/lib/store';
 import { IconeFechar, IconeLixo } from './Icones';
 
@@ -19,10 +19,14 @@ interface Props {
 
 export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) {
   const { atualizar } = usePlanner();
-  // Quem se repete pode ser mudado só neste mês ou em todos
+  // Quem se repete pode ser mudado só neste mês ou neste e nos próximos
   const doMes = inicial?.repete && mes ? ocorrenciasDoMes([inicial], mes)[0] : undefined;
-  const [escopo, setEscopo] = useState<'mes' | 'todos'>('mes');
+  const [escopo, setEscopo] = useState<'mes' | 'adiante'>('mes');
   const soEsteMes = !!doMes && escopo === 'mes';
+  // Depois do primeiro mês, "e os próximos" muda só nome, valor, categoria e dia; no primeiro mês é o lançamento inteiro
+  const noInicio = !!inicial && !!mes && mes === mesDe(inicial.dia);
+  const daquiEmDiante = !!doMes && escopo === 'adiante' && !noInicio;
+  const soCamposDoMes = soEsteMes || daquiEmDiante;
   const fonte = soEsteMes && doMes ? { valor: doMes.valor, descricao: doMes.descricao, categoria: doMes.categoria, dia: doMes.dia } : inicial;
   const [tipo, setTipo] = useState<TipoLancamento>(inicial?.tipo ?? 'saida');
   const [valor, setValor] = useState(fonte ? (fonte.valor / 100).toFixed(2).replace('.', ',') : '');
@@ -35,9 +39,10 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
   const [parcelas, setParcelas] = useState(inicial?.repete?.tipo === 'parcelas' ? String(inicial.repete.total) : '2');
   const [erro, setErro] = useState('');
 
-  const trocarEscopo = (novo: 'mes' | 'todos') => {
-    if (!inicial || !doMes) return;
-    const de = novo === 'mes' ? doMes : inicial;
+  const trocarEscopo = (novo: 'mes' | 'adiante') => {
+    if (!inicial || !doMes || !mes) return;
+    const serie = serieEm(inicial, mes);
+    const de = novo === 'mes' ? doMes : { ...serie, dia: diaNoMes(mes, serie.diaDoMes) };
     setEscopo(novo);
     setValor((de.valor / 100).toFixed(2).replace('.', ','));
     setDescricao(de.descricao);
@@ -78,10 +83,41 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
     onFechar();
   };
 
+  // Vale deste mês em diante; os meses antes ficam como estão
+  const salvarDaquiEmDiante = (centavos: number) => {
+    if (!inicial || !mes) return;
+    if (!dia.startsWith(mes)) return setErro(`O dia tem que ser em ${nomeDoMes(mes)}`);
+    const antes = serieEm(inicial, mes, false);
+    const mudanca: ExcecaoLancamento = {};
+    const nome = descricao.trim() || antes.descricao;
+    if (nome !== antes.descricao) mudanca.descricao = nome;
+    if (centavos !== antes.valor) mudanca.valor = centavos;
+    if (inicial.tipo === 'saida' && categoria !== antes.categoria) mudanca.categoria = categoria;
+    if (dia !== diaNoMes(mes, antes.diaDoMes)) mudanca.dia = dia;
+    atualizar((d) => ({
+      ...d,
+      financas: {
+        ...d.financas,
+        lancamentos: d.financas.lancamentos.map((l) => {
+          if (l.id !== inicial.id) return l;
+          // mudanças "em diante" mais novas ficam substituídas por esta; as de um mês só continuam
+          const aPartirDe = Object.fromEntries(Object.entries(l.aPartirDe ?? {}).filter(([k]) => k < mes));
+          if (Object.keys(mudanca).length) aPartirDe[mes] = mudanca;
+          const excecoes = { ...l.excecoes };
+          delete excecoes[mes];
+          return { ...l, aPartirDe, excecoes };
+        }),
+      },
+    }));
+    onSalvo?.();
+    onFechar();
+  };
+
   const salvar = () => {
     const centavos = paraCentavos(valor);
     if (centavos === null) return setErro('Escreva o valor, por exemplo 42,90');
     if (soEsteMes) return salvarSoEsteMes(centavos);
+    if (daquiEmDiante) return salvarDaquiEmDiante(centavos);
     const total = Math.floor(Number(parcelas));
     if (repete === 'parcelas' && !(total >= 2 && total <= 60)) return setErro('Parcelas: de 2 a 60');
     if (!dia) return setErro('Escolha o dia');
@@ -99,11 +135,20 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
       repete: repete === 'mensal' ? { tipo: 'mensal' } : repete === 'parcelas' ? { tipo: 'parcelas', total } : null,
       pagosEm: inicial?.pagosEm,
       excecoes: inicial?.excecoes,
+      aPartirDe: inicial?.aPartirDe,
+      fim: inicial?.fim,
     };
+    // Mudar a série pelo primeiro mês vale para esse mês também: some a exceção que o escondia
+    if (doMes && mes && novo.excecoes) {
+      novo.excecoes = { ...novo.excecoes };
+      delete novo.excecoes[mes];
+    }
     if (novo.repete && !inicial?.repete && estaPago) novo.pagosEm = [mesDe(dia)];
     if (!novo.repete) {
       novo.pagosEm = undefined;
       novo.excecoes = undefined;
+      novo.aPartirDe = undefined;
+      novo.fim = undefined;
     }
 
     atualizar((d) => ({
@@ -130,6 +175,19 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
           lancamentos: d.financas.lancamentos.map((l) =>
             l.id === inicial.id ? { ...l, excecoes: { ...l.excecoes, [mes]: { removido: true } } } : l,
           ),
+        },
+      }));
+      onSalvo?.();
+      onFechar();
+      return;
+    }
+    if (daquiEmDiante && mes && doMes) {
+      if (!confirm(`Apagar "${doMes.descricao}" de ${nomeDoMes(mes)} em diante? Os meses antes continuam.`)) return;
+      atualizar((d) => ({
+        ...d,
+        financas: {
+          ...d.financas,
+          lancamentos: d.financas.lancamentos.map((l) => (l.id === inicial.id ? { ...l, fim: somarMeses(mes, -1) } : l)),
         },
       }));
       onSalvo?.();
@@ -163,15 +221,16 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
               <button className={soEsteMes ? 'on' : ''} style={soEsteMes ? { background: 'var(--lirio)' } : undefined} aria-pressed={soEsteMes} onClick={() => trocarEscopo('mes')}>
                 Só este mês
               </button>
-              <button className={!soEsteMes ? 'on' : ''} style={!soEsteMes ? { background: 'var(--lirio)' } : undefined} aria-pressed={!soEsteMes} onClick={() => trocarEscopo('todos')}>
-                Todos os meses
+              <button className={!soEsteMes ? 'on' : ''} style={!soEsteMes ? { background: 'var(--lirio)' } : undefined} aria-pressed={!soEsteMes} onClick={() => trocarEscopo('adiante')}>
+                Este e os próximos
               </button>
             </div>
             {soEsteMes && <span className="texto-suave">Só muda em {nomeDoMes(mes)}. Os outros meses ficam como estão.</span>}
+            {daquiEmDiante && <span className="texto-suave">Muda de {nomeDoMes(mes)} em diante. Os meses antes ficam como estão.</span>}
           </div>
         )}
 
-        {!soEsteMes && (
+        {!soCamposDoMes && (
         <div className="alternador" role="group" aria-label="Tipo">
           <button className={saida ? 'on' : ''} style={saida ? { background: 'var(--lotus)' } : undefined} aria-pressed={saida} onClick={() => setTipo('saida')}>
             Saída
@@ -233,8 +292,8 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
             type="date"
             className="entrada"
             value={dia}
-            min={soEsteMes && mes ? diaNoMes(mes, 1) : undefined}
-            max={soEsteMes && mes ? diaNoMes(mes, 31) : undefined}
+            min={soCamposDoMes && mes ? diaNoMes(mes, 1) : undefined}
+            max={soCamposDoMes && mes ? diaNoMes(mes, 31) : undefined}
             onChange={(e) => setDia(e.target.value)}
           />
         </label>
@@ -250,7 +309,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
           </div>
         )}
 
-        {saida && !soEsteMes && (
+        {saida && !soCamposDoMes && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <span className="rotulo">Foi no cartão (entra na fatura)</span>
             <button
@@ -266,7 +325,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
           </div>
         )}
 
-        {!soEsteMes && (
+        {!soCamposDoMes && (
         <div className="campo">
           <span className="rotulo">Repete?</span>
           <div className="fichas" role="group" aria-label="Repetição">
@@ -291,7 +350,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
         </div>
         )}
 
-        {!soEsteMes && repete === 'parcelas' && (
+        {!soCamposDoMes && repete === 'parcelas' && (
           <label className="campo">
             <span>Em quantas vezes?</span>
             <input

@@ -101,6 +101,8 @@ export interface Lancamento {
   repete?: RepeticaoLancamento | null; // todo mês ou parcelado (o valor é o de cada parcela)
   pagosEm?: string[]; // quem se repete: meses ("2026-12") em que já foi pago
   excecoes?: Record<string, ExcecaoLancamento>; // quem se repete: mudanças de um mês só, pelo mês ("2026-12")
+  aPartirDe?: Record<string, ExcecaoLancamento>; // quem se repete: mudanças deste mês em diante, pelo mês em que começam
+  fim?: string; // quem se repete: último mês em que aparece ("2026-12")
 }
 
 export interface Financas {
