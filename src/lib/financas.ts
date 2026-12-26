@@ -11,10 +11,15 @@ export const CATEGORIAS = [
   { nome: 'Lazer', cor: 'var(--aqua)' },
   { nome: 'Saúde', cor: 'var(--lotus)' },
   { nome: 'Compras', cor: 'var(--lirio)' },
+  { nome: 'Investimentos', cor: '#FFE3A3' },
   { nome: 'Outros', cor: 'var(--borda)' },
 ];
 
-export const corDaCategoria = (nome: string): string => CATEGORIAS.find((c) => c.nome === nome)?.cor ?? 'var(--borda)';
+/** Nome guardado nos lançamentos marcados como transferência entre contas. */
+export const TRANSFERENCIA = 'Transferência';
+
+export const corDaCategoria = (nome: string): string =>
+  nome === TRANSFERENCIA ? 'var(--aqua)' : (CATEGORIAS.find((c) => c.nome === nome)?.cor ?? 'var(--borda)');
 
 const real = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -277,7 +282,7 @@ export function alternarPago(f: Financas, linha: LinhaMes, mes: string): Financa
 /** Gastos do mês por categoria. Compras do cartão contam pelo dia da compra, não pelo da fatura. */
 export function gastosPorCategoria(f: Financas, mes: string): { nome: string; total: number }[] {
   const porNome = new Map<string, number>();
-  for (const o of ocorrenciasDoMes(f.lancamentos.filter((l) => l.tipo === 'saida'), mes)) {
+  for (const o of ocorrenciasDoMes(f.lancamentos.filter((l) => l.tipo === 'saida' && !l.transferencia), mes)) {
     porNome.set(o.categoria, (porNome.get(o.categoria) ?? 0) + o.valor);
   }
   return [...porNome.entries()].map(([nome, total]) => ({ nome, total })).sort((a, b) => b.total - a.total);

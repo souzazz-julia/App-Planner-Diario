@@ -98,6 +98,7 @@ export interface Lancamento {
   categoria: string;
   pago: boolean; // saída: já paguei; entrada: já recebi (só para quem não se repete)
   cartao?: boolean; // compra no cartão: entra na fatura, não na lista do mês
+  transferencia?: boolean; // passou entre contas da própria pessoa: mexe no saldo, mas não é gasto nem entra nas categorias
   repete?: RepeticaoLancamento | null; // todo mês ou parcelado (o valor é o de cada parcela)
   pagosEm?: string[]; // quem se repete: meses ("2026-12") em que já foi pago
   excecoes?: Record<string, ExcecaoLancamento>; // quem se repete: mudanças de um mês só, pelo mês ("2026-12")

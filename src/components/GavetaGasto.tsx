@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { isoDia } from '@/lib/datas';
-import { CATEGORIAS, dinheiro, diaNoMes, mesDaFatura, mesDe, nomeDoMes, ocorrenciasDoMes, paraCentavos, serieEm, somarMeses } from '@/lib/financas';
+import { CATEGORIAS, TRANSFERENCIA, dinheiro, diaNoMes, mesDaFatura, mesDe, nomeDoMes, ocorrenciasDoMes, paraCentavos, serieEm, somarMeses } from '@/lib/financas';
 import { type ExcecaoLancamento, type Lancamento, type TipoLancamento, novoId, usePlanner } from '@/lib/store';
 import { IconeFechar, IconeLixo } from './Icones';
 
@@ -31,7 +31,9 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
   const [tipo, setTipo] = useState<TipoLancamento>(inicial?.tipo ?? 'saida');
   const [valor, setValor] = useState(fonte ? (fonte.valor / 100).toFixed(2).replace('.', ',') : '');
   const [descricao, setDescricao] = useState(fonte?.descricao ?? '');
-  const [categoria, setCategoria] = useState(inicial && inicial.tipo === 'saida' && fonte ? fonte.categoria : CATEGORIAS[0].nome);
+  // A categoria começa vazia e precisa ser escolhida (transferência entre contas não tem categoria)
+  const [categoria, setCategoria] = useState(inicial && inicial.tipo === 'saida' && !inicial.transferencia && fonte ? fonte.categoria : '');
+  const [transferencia, setTransferencia] = useState(inicial?.transferencia ?? false);
   const [dia, setDia] = useState(fonte?.dia ?? isoDia(new Date()));
   const [pago, setPago] = useState(inicial?.pago ?? true);
   const [cartao, setCartao] = useState(inicial?.cartao ?? false);
@@ -48,13 +50,13 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
     setEscopo(novo);
     setValor((de.valor / 100).toFixed(2).replace('.', ','));
     setDescricao(de.descricao);
-    if (inicial.tipo === 'saida') setCategoria(de.categoria);
+    if (inicial.tipo === 'saida' && !inicial.transferencia) setCategoria(de.categoria);
     setDia(de.dia);
     setErro('');
   };
 
   const saida = tipo === 'saida';
-  const noCartao = saida && cartao;
+  const noCartao = saida && cartao && !transferencia;
   // Quem já se repete é marcado como pago mês a mês, na lista do mês
   const mostrarSituacao = !noCartao && !(inicial && inicial.repete);
 
@@ -66,7 +68,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
     const nome = descricao.trim() || inicial.descricao;
     if (nome !== inicial.descricao) exc.descricao = nome;
     if (centavos !== inicial.valor) exc.valor = centavos;
-    if (inicial.tipo === 'saida' && categoria !== inicial.categoria) exc.categoria = categoria;
+    if (inicial.tipo === 'saida' && !inicial.transferencia && categoria !== inicial.categoria) exc.categoria = categoria;
     if (dia !== diaNoMes(mes, Number(inicial.dia.slice(8)))) exc.dia = dia;
     atualizar((d) => ({
       ...d,
@@ -94,7 +96,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
     const nome = descricao.trim() || antes.descricao;
     if (nome !== antes.descricao) mudanca.descricao = nome;
     if (centavos !== antes.valor) mudanca.valor = centavos;
-    if (inicial.tipo === 'saida' && categoria !== antes.categoria) mudanca.categoria = categoria;
+    if (inicial.tipo === 'saida' && !inicial.transferencia && categoria !== antes.categoria) mudanca.categoria = categoria;
     if (dia !== diaNoMes(mes, antes.diaDoMes)) mudanca.dia = dia;
     atualizar((d) => ({
       ...d,
@@ -118,6 +120,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
   const salvar = () => {
     const centavos = paraCentavos(valor);
     if (centavos === null) return setErro('Escreva o valor, por exemplo 42,90');
+    if (saida && !transferencia && !categoria) return setErro('Escolha uma categoria');
     if (soEsteMes) return salvarSoEsteMes(centavos);
     if (daquiEmDiante) return salvarDaquiEmDiante(centavos);
     const total = Math.floor(Number(parcelas));
@@ -133,10 +136,11 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
     const novo: Lancamento = {
       id: inicial?.id ?? novoId(),
       tipo,
-      descricao: descricao.trim() || (saida ? categoria : 'Entrada'),
+      descricao: descricao.trim() || (transferencia ? TRANSFERENCIA : saida ? categoria : 'Entrada'),
       valor: parcela,
       dia,
-      categoria: saida ? categoria : 'Entrada',
+      categoria: transferencia ? TRANSFERENCIA : saida ? categoria : 'Entrada',
+      transferencia: transferencia || undefined,
       pago: estaPago,
       cartao: noCartao ? true : undefined,
       repete: repete === 'mensal' ? { tipo: 'mensal' } : repete === 'parcelas' ? { tipo: 'parcelas', total } : null,
@@ -301,7 +305,29 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
           />
         </label>
 
-        {saida && (
+        {!soCamposDoMes && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <span className="rotulo">
+              Transferência entre minhas contas
+              <span className="texto-suave" style={{ display: 'block', fontWeight: 600 }}>Mexe no saldo, mas não conta como gasto</span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={transferencia}
+              aria-label="Transferência entre minhas contas"
+              className={`interruptor${transferencia ? ' on' : ''}`}
+              onClick={() => {
+                setTransferencia(!transferencia);
+                setErro('');
+              }}
+            >
+              <span />
+            </button>
+          </div>
+        )}
+
+        {saida && !transferencia && (
           <div className="campo">
             <span className="rotulo">Categoria</span>
             <div className="fichas" role="group" aria-label="Categoria">
@@ -311,7 +337,10 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
                   className={`ficha${categoria === c.nome ? ' on' : ''}`}
                   style={categoria === c.nome ? { background: c.cor } : undefined}
                   aria-pressed={categoria === c.nome}
-                  onClick={() => setCategoria(c.nome)}
+                  onClick={() => {
+                    setCategoria(c.nome);
+                    setErro('');
+                  }}
                 >
                   {c.nome}
                 </button>
@@ -343,7 +372,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
           </div>
         )}
 
-        {saida && !soCamposDoMes && (
+        {saida && !transferencia && !soCamposDoMes && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <span className="rotulo">Foi no cartão (entra na fatura)</span>
             <button

@@ -46,7 +46,7 @@ export default function Categorias() {
       </div>
 
       <p className="texto-suave" style={{ fontSize: 12, lineHeight: 1.4, margin: 0 }}>
-        As compras do cartão entram na categoria pelo dia da compra. No Mês, a fatura aparece como uma linha só.
+        As compras do cartão entram na categoria pelo dia da compra. No Mês, a fatura aparece como uma linha só. Transferências entre as suas contas não entram aqui.
       </p>
     </main>
   );
