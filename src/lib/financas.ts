@@ -177,6 +177,7 @@ export interface LinhaMes {
   categoria: string;
   pago: boolean;
   parcela?: string;
+  transferencia?: boolean; // entre contas da própria pessoa: aparece na lista, mas não entra nas contas
   lanc?: Lancamento; // a fatura não tem lançamento próprio
 }
 
@@ -201,6 +202,7 @@ export function resumoDoMes(f: Financas, mes: string): ResumoMes {
     categoria: o.categoria,
     pago: o.pago,
     parcela: o.parcela,
+    transferencia: o.lanc.transferencia,
     lanc: o.lanc,
   }));
 
@@ -219,8 +221,10 @@ export function resumoDoMes(f: Financas, mes: string): ResumoMes {
   }
   linhas.sort((a, b) => b.dia.localeCompare(a.dia));
 
-  const saidas = linhas.filter((l) => l.tipo !== 'entrada');
-  const entradas = somar(linhas.filter((l) => l.tipo === 'entrada'));
+  // Transferências entre as próprias contas ficam na lista, mas não mexem no saldo
+  const contam = linhas.filter((l) => !l.transferencia);
+  const saidas = contam.filter((l) => l.tipo !== 'entrada');
+  const entradas = somar(contam.filter((l) => l.tipo === 'entrada'));
   const gasto = somar(saidas.filter((l) => l.pago));
   const aPagar = somar(saidas.filter((l) => !l.pago));
   return { linhas, entradas, gasto, aPagar, sobra: entradas - gasto - aPagar };
@@ -291,7 +295,7 @@ export function gastosPorCategoria(f: Financas, mes: string): { nome: string; to
 /** Parcelas que caem no mês (para o resumo dos meses seguintes). */
 export function parcelasDoMes(f: Financas, mes: string): number {
   return somar(
-    ocorrenciasDoMes(f.lancamentos.filter((l) => l.tipo === 'saida'), mes)
+    ocorrenciasDoMes(f.lancamentos.filter((l) => l.tipo === 'saida' && !l.transferencia), mes)
       .filter((o) => o.lanc.repete?.tipo === 'parcelas'),
   );
 }

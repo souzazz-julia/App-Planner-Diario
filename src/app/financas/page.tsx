@@ -10,7 +10,7 @@ import { alternarPago, corDaCategoria, dinheiro, mesDe, paraCampo, paraSaldo, sa
 import { type Lancamento, useAgora, usePlanner } from '@/lib/store';
 
 type Filtro = 'todos' | 'pagos' | 'apagar';
-type Tipo = 'debitos' | 'creditos';
+type Tipo = 'debitos' | 'creditos' | 'transferencias';
 
 export default function Mes() {
   const router = useRouter();
@@ -49,9 +49,16 @@ export default function Mes() {
   };
 
   // Débitos: o que sai (inclui a fatura do cartão). Créditos: o que entra.
-  const linhas = resumo.linhas
-    .filter((l) => (filtro === 'todos' ? true : filtro === 'pagos' ? l.pago : !l.pago))
-    .filter((l) => (tipo === null ? true : tipo === 'creditos' ? l.tipo === 'entrada' : l.tipo !== 'entrada'));
+  // Transferências entre contas só aparecem sem filtro ou no filtro delas.
+  const linhas = resumo.linhas.filter((l) => {
+    if (tipo === 'transferencias') return !!l.transferencia;
+    if (l.transferencia) return filtro === 'todos' && tipo === null;
+    if (filtro === 'pagos' && !l.pago) return false;
+    if (filtro === 'apagar' && l.pago) return false;
+    if (tipo === 'creditos') return l.tipo === 'entrada';
+    if (tipo === 'debitos') return l.tipo !== 'entrada';
+    return true;
+  });
 
   const alternar = (l: LinhaMes) => atualizar((d) => ({ ...d, financas: alternarPago(d.financas, l, mes) }));
   const abrir = (l: LinhaMes) => (l.lanc ? setEditando({ lanc: l.lanc, mes }) : router.push('/financas/cartao'));
@@ -158,6 +165,7 @@ export default function Mes() {
           [
             ['debitos', 'Débitos', 'var(--lotus)'],
             ['creditos', 'Créditos', 'var(--aqua)'],
+            ['transferencias', 'Transferências', 'var(--lirio)'],
           ] as [Tipo, string, string][]
         ).map(([valor, rotulo, cor]) => (
           <button
@@ -194,12 +202,12 @@ export default function Mes() {
                       {l.parcela ? ` · parcela ${l.parcela}` : l.lanc?.repete ? ' · todo mês' : ''}
                     </span>
                   </button>
-                  <div className={`valor-lanc${l.tipo === 'entrada' ? ' recebe' : ''}`}>
+                  <div className={`valor-lanc${l.tipo === 'entrada' && !l.transferencia ? ' recebe' : ''}`}>
                     <strong>
-                      {l.tipo === 'entrada' ? '+ ' : '− '}
+                      {l.transferencia ? '' : l.tipo === 'entrada' ? '+ ' : '− '}
                       {dinheiro(l.valor)}
                     </strong>
-                    {(l.tipo !== 'entrada' || !l.pago) && (
+                    {!l.transferencia && (l.tipo !== 'entrada' || !l.pago) && (
                     <button
                       className="status-lanc"
                       style={{ background: l.pago ? 'var(--menta)' : l.tipo === 'entrada' ? '#FFE3A3' : 'var(--lotus)' }}

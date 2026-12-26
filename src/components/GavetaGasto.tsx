@@ -58,7 +58,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
   const saida = tipo === 'saida';
   const noCartao = saida && cartao && !transferencia;
   // Quem já se repete é marcado como pago mês a mês, na lista do mês
-  const mostrarSituacao = !noCartao && !(inicial && inicial.repete);
+  const mostrarSituacao = !noCartao && !transferencia && !(inicial && inicial.repete);
 
   // Guarda a mudança só deste mês; se voltar a ficar igual ao resto, a exceção some
   const salvarSoEsteMes = (centavos: number) => {
@@ -309,7 +309,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <span className="rotulo">
               Transferência entre minhas contas
-              <span className="texto-suave" style={{ display: 'block', fontWeight: 600 }}>Mexe no saldo, mas não conta como gasto</span>
+              <span className="texto-suave" style={{ display: 'block', fontWeight: 600 }}>Não mexe no saldo nem conta como gasto</span>
             </span>
             <button
               type="button"
