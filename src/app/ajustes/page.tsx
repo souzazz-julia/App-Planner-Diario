@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation';
 import SecaoExportarFinancas from '@/components/SecaoExportarFinancas';
 import SecaoNotificacoes from '@/components/SecaoNotificacoes';
-import SecaoPdfFinancas from '@/components/SecaoPdfFinancas';
 import { IconeLixo, IconeMais, IconeSino } from '@/components/Icones';
 import { resumoDias, tituloLembrete } from '@/lib/lembretes';
 import { formatarLitros } from '@/lib/datas';
@@ -215,7 +214,6 @@ export default function Ajustes() {
         </div>
       </section>
 
-      <SecaoPdfFinancas />
       <SecaoExportarFinancas />
 
       <p className="texto-suave" style={{ margin: 0, fontWeight: 600 }}>
