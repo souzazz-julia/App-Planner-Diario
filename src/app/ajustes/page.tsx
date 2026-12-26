@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import SecaoExportarFinancas from '@/components/SecaoExportarFinancas';
 import SecaoNotificacoes from '@/components/SecaoNotificacoes';
 import { IconeLixo, IconeMais, IconeSino } from '@/components/Icones';
 import { resumoDias, tituloLembrete } from '@/lib/lembretes';
@@ -212,6 +213,8 @@ export default function Ajustes() {
           </button>
         </div>
       </section>
+
+      <SecaoExportarFinancas />
 
       <p className="texto-suave" style={{ margin: 0, fontWeight: 600 }}>
         Por enquanto seus dados ficam salvos só neste aparelho. A sincronização entre celular e computador chega na próxima versão.

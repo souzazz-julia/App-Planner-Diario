@@ -299,3 +299,46 @@ export function parcelasDoMes(f: Financas, mes: string): number {
       .filter((o) => o.lanc.repete?.tipo === 'parcelas'),
   );
 }
+
+// ---------- Exportar ----------
+
+/**
+ * Tudo o que está guardado em Finanças, mais o que o app calculou mês a mês,
+ * para conferir os números fora do app (planilha, PDF).
+ */
+export function exportarFinancas(f: Financas, mesAtual: string) {
+  const datas = [...f.lancamentos.map((l) => mesDe(l.dia)), ...Object.keys(f.aberturas)].sort();
+  const inicio = datas[0] ?? mesAtual;
+  const ultimoLancado = datas[datas.length - 1] ?? mesAtual;
+  const fimPrevisto = somarMeses(mesAtual, 12);
+  const fim = ultimoLancado > fimPrevisto ? ultimoLancado : fimPrevisto;
+  const limite = somarMeses(inicio, 119);
+  const saldos = saldosAte(f, fim > limite ? limite : fim);
+
+  return {
+    app: 'planner-diario',
+    exportadoEm: new Date().toISOString(),
+    observacao: 'Valores em centavos. Saídas e entradas em "lancamentos"; "calculadoNoApp" é o que a tela Mês mostra.',
+    financas: f,
+    calculadoNoApp: [...saldos.entries()].map(([mes, s]) => ({
+      mes,
+      comecouCom: s.abertura,
+      ajustadoPelaUsuaria: s.manual,
+      entradas: s.resumo.entradas,
+      jaGasto: s.resumo.gasto,
+      aPagar: s.resumo.aPagar,
+      sobrouNoMes: s.resumo.sobra,
+      saldoNoFim: s.fechamento,
+      linhas: s.resumo.linhas.map((l) => ({
+        dia: l.dia,
+        titulo: l.titulo,
+        tipo: l.tipo,
+        categoria: l.categoria,
+        valor: l.valor,
+        pago: l.pago,
+        parcela: l.parcela,
+        transferencia: l.transferencia || undefined,
+      })),
+    })),
+  };
+}
