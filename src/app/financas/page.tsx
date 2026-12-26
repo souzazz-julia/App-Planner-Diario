@@ -10,12 +10,14 @@ import { alternarPago, corDaCategoria, dinheiro, mesDe, paraCampo, paraSaldo, sa
 import { type Lancamento, useAgora, usePlanner } from '@/lib/store';
 
 type Filtro = 'todos' | 'pagos' | 'apagar';
+type Tipo = 'debitos' | 'creditos';
 
 export default function Mes() {
   const router = useRouter();
   const { dados, pronto, atualizar, mesFinancas, escolherMes } = usePlanner();
   const agora = useAgora(60000);
   const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [tipo, setTipo] = useState<Tipo | null>(null);
   const [editando, setEditando] = useState<{ lanc: Lancamento; mes: string } | null>(null);
   const [corrigindo, setCorrigindo] = useState(false);
   const [textoAbertura, setTextoAbertura] = useState('');
@@ -46,7 +48,10 @@ export default function Mes() {
     setCorrigindo(false);
   };
 
-  const linhas = resumo.linhas.filter((l) => (filtro === 'todos' ? true : filtro === 'pagos' ? l.pago : !l.pago));
+  // Débitos: o que sai (inclui a fatura do cartão). Créditos: o que entra.
+  const linhas = resumo.linhas
+    .filter((l) => (filtro === 'todos' ? true : filtro === 'pagos' ? l.pago : !l.pago))
+    .filter((l) => (tipo === null ? true : tipo === 'creditos' ? l.tipo === 'entrada' : l.tipo !== 'entrada'));
 
   const alternar = (l: LinhaMes) => atualizar((d) => ({ ...d, financas: alternarPago(d.financas, l, mes) }));
   const abrir = (l: LinhaMes) => (l.lanc ? setEditando({ lanc: l.lanc, mes }) : router.push('/financas/cartao'));
@@ -143,6 +148,24 @@ export default function Mes() {
             style={{ height: 40, ...(filtro === valor ? { background: 'var(--menta)' } : {}) }}
             aria-pressed={filtro === valor}
             onClick={() => setFiltro(valor)}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
+      <div className="fichas" role="group" aria-label="Filtrar por débitos ou créditos">
+        {(
+          [
+            ['debitos', 'Débitos', 'var(--lotus)'],
+            ['creditos', 'Créditos', 'var(--aqua)'],
+          ] as [Tipo, string, string][]
+        ).map(([valor, rotulo, cor]) => (
+          <button
+            key={valor}
+            className={`ficha${tipo === valor ? ' on' : ''}`}
+            style={{ height: 40, ...(tipo === valor ? { background: cor } : {}) }}
+            aria-pressed={tipo === valor}
+            onClick={() => setTipo(tipo === valor ? null : valor)}
           >
             {rotulo}
           </button>
