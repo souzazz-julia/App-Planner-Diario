@@ -329,6 +329,7 @@ export function exportarFinancas(f: Financas, mesAtual: string) {
       aPagar: s.resumo.aPagar,
       sobrouNoMes: s.resumo.sobra,
       saldoNoFim: s.fechamento,
+      // "compras" são as da fatura que vence neste mês; "categorias", os gastos do mês (compras do cartão pelo dia da compra)
       linhas: s.resumo.linhas.map((l) => ({
         dia: l.dia,
         titulo: l.titulo,
@@ -339,6 +340,16 @@ export function exportarFinancas(f: Financas, mesAtual: string) {
         parcela: l.parcela,
         transferencia: l.transferencia || undefined,
       })),
+      compras: comprasDaFatura(f, mes).map((o) => ({
+        dia: o.dia,
+        descricao: o.descricao,
+        categoria: o.categoria,
+        valor: o.valor,
+        parcela: o.parcela,
+      })),
+      categorias: gastosPorCategoria(f, mes),
     })),
   };
 }
+
+export type Exportacao = ReturnType<typeof exportarFinancas>;
