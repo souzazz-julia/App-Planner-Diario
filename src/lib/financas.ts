@@ -153,6 +153,12 @@ export function comprasDaFatura(f: Financas, mesVenc: string): Ocorrencia[] {
   ].sort((a, b) => b.dia.localeCompare(a.dia));
 }
 
+/** Mês de vencimento ("2026-12") da fatura em que cai uma compra feita em `diaIso`. */
+export function mesDaFatura(cartao: Financas['cartao'], diaIso: string): string {
+  const mesFecha = Number(diaIso.slice(8)) > cartao.fechamento ? somarMeses(mesDe(diaIso), 1) : mesDe(diaIso);
+  return cartao.vencimento > cartao.fechamento ? mesFecha : somarMeses(mesFecha, 1);
+}
+
 export const somar = (lista: { valor: number }[]): number => lista.reduce((s, x) => s + x.valor, 0);
 
 // ---------- Balanço do mês ----------

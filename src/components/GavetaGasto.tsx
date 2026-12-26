@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { isoDia } from '@/lib/datas';
-import { CATEGORIAS, diaNoMes, mesDe, nomeDoMes, ocorrenciasDoMes, paraCentavos, serieEm, somarMeses } from '@/lib/financas';
+import { CATEGORIAS, dinheiro, diaNoMes, mesDaFatura, mesDe, nomeDoMes, ocorrenciasDoMes, paraCentavos, serieEm, somarMeses } from '@/lib/financas';
 import { type ExcecaoLancamento, type Lancamento, type TipoLancamento, novoId, usePlanner } from '@/lib/store';
 import { IconeFechar, IconeLixo } from './Icones';
 
@@ -18,7 +18,7 @@ interface Props {
 }
 
 export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) {
-  const { atualizar } = usePlanner();
+  const { atualizar, dados } = usePlanner();
   // Quem se repete pode ser mudado só neste mês ou neste e nos próximos
   const doMes = inicial?.repete && mes ? ocorrenciasDoMes([inicial], mes)[0] : undefined;
   const [escopo, setEscopo] = useState<'mes' | 'adiante'>('mes');
@@ -37,6 +37,8 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
   const [cartao, setCartao] = useState(inicial?.cartao ?? false);
   const [repete, setRepete] = useState<Repeticao>(inicial?.repete?.tipo ?? 'nao');
   const [parcelas, setParcelas] = useState(inicial?.repete?.tipo === 'parcelas' ? String(inicial.repete.total) : '2');
+  // Compra parcelada nova: costuma-se saber o total; ao editar, o valor guardado é o de cada parcela
+  const [valorEhTotal, setValorEhTotal] = useState(!inicial);
   const [erro, setErro] = useState('');
 
   const trocarEscopo = (novo: 'mes' | 'adiante') => {
@@ -122,12 +124,17 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
     if (repete === 'parcelas' && !(total >= 2 && total <= 60)) return setErro('Parcelas: de 2 a 60');
     if (!dia) return setErro('Escolha o dia');
 
+    // Parcelas iguais; os centavos que sobram da divisão vão para a primeira
+    const dividePeloTotal = repete === 'parcelas' && valorEhTotal;
+    const parcela = dividePeloTotal ? Math.floor(centavos / total) : centavos;
+    if (parcela < 1) return setErro('Valor pequeno demais para tantas parcelas');
+    const primeiraParcela = dividePeloTotal ? parcela + (centavos - parcela * total) : parcela;
     const estaPago = !noCartao && pago;
     const novo: Lancamento = {
       id: inicial?.id ?? novoId(),
       tipo,
       descricao: descricao.trim() || (saida ? categoria : 'Entrada'),
-      valor: centavos,
+      valor: parcela,
       dia,
       categoria: saida ? categoria : 'Entrada',
       pago: estaPago,
@@ -142,6 +149,16 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
     if (doMes && mes && novo.excecoes) {
       novo.excecoes = { ...novo.excecoes };
       delete novo.excecoes[mes];
+    }
+    if (dividePeloTotal) {
+      const primeiroMes = mesDe(dia);
+      const excecoes = { ...novo.excecoes };
+      const exc = { ...excecoes[primeiroMes] };
+      if (primeiraParcela !== parcela) exc.valor = primeiraParcela;
+      else delete exc.valor;
+      if (Object.keys(exc).length) excecoes[primeiroMes] = exc;
+      else delete excecoes[primeiroMes];
+      novo.excecoes = Object.keys(excecoes).length ? excecoes : undefined;
     }
     if (novo.repete && !inicial?.repete && estaPago) novo.pagosEm = [mesDe(dia)];
     if (!novo.repete) {
@@ -203,6 +220,23 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
     onFechar();
   };
 
+  // Prévia: quanto fica cada parcela e em quais faturas elas caem
+  const resumoParcelas = (() => {
+    const centavos = paraCentavos(valor);
+    const n = Math.floor(Number(parcelas));
+    if (centavos === null || !(n >= 2 && n <= 60) || !dia) return '';
+    const cada = valorEhTotal ? Math.floor(centavos / n) : centavos;
+    if (cada < 1) return '';
+    const sobra = valorEhTotal ? centavos - cada * n : 0;
+    let texto = `${n}x de ${dinheiro(cada)}`;
+    if (sobra > 0) texto += ` (a primeira fica ${dinheiro(cada + sobra)})`;
+    if (noCartao) {
+      const primeira = mesDaFatura(dados.financas.cartao, dia);
+      texto += ` · da fatura de ${nomeDoMes(primeira)} até a de ${nomeDoMes(somarMeses(primeira, n - 1))}`;
+    }
+    return texto;
+  })();
+
   return (
     <div className="fundo-escuro" role="dialog" aria-modal="true" aria-labelledby="titulo-gasto">
       <button className="fechar-area" aria-label="Fechar" onClick={onFechar} />
@@ -242,7 +276,7 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
         )}
 
         <label className="campo">
-          <span>{repete === 'parcelas' ? 'Valor de cada parcela' : 'Valor'}</span>
+          <span>{repete === 'parcelas' ? (valorEhTotal ? 'Valor total da compra' : 'Valor de cada parcela') : 'Valor'}</span>
           <input
             className="entrada"
             inputMode="decimal"
@@ -327,11 +361,11 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
 
         {!soCamposDoMes && (
         <div className="campo">
-          <span className="rotulo">Repete?</span>
+          <span className="rotulo">{noCartao ? 'Como foi no cartão?' : 'Repete?'}</span>
           <div className="fichas" role="group" aria-label="Repetição">
             {(
               [
-                ['nao', 'Não repete'],
+                ['nao', noCartao ? 'À vista' : 'Não repete'],
                 ['mensal', 'Todo mês'],
                 ['parcelas', 'Parcelado'],
               ] as [Repeticao, string][]
@@ -351,6 +385,20 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
         )}
 
         {!soCamposDoMes && repete === 'parcelas' && (
+          <div className="campo">
+            <span className="rotulo">O valor que você digitou é</span>
+            <div className="alternador" role="group" aria-label="O valor é do total ou de cada parcela">
+              <button className={valorEhTotal ? 'on' : ''} style={valorEhTotal ? { background: 'var(--aqua)' } : undefined} aria-pressed={valorEhTotal} onClick={() => setValorEhTotal(true)}>
+                Do total
+              </button>
+              <button className={!valorEhTotal ? 'on' : ''} style={!valorEhTotal ? { background: 'var(--aqua)' } : undefined} aria-pressed={!valorEhTotal} onClick={() => setValorEhTotal(false)}>
+                De cada parcela
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!soCamposDoMes && repete === 'parcelas' && (
           <label className="campo">
             <span>Em quantas vezes?</span>
             <input
@@ -367,6 +415,8 @@ export default function GavetaGasto({ inicial, mes, onFechar, onSalvo }: Props) 
             />
           </label>
         )}
+
+        {!soCamposDoMes && repete === 'parcelas' && resumoParcelas && <p className="texto-suave">{resumoParcelas}</p>}
 
         {erro && <p className="erro">{erro}</p>}
 
