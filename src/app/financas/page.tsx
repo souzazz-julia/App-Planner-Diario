@@ -141,8 +141,8 @@ export default function Mes() {
             <strong>{dinheiro(aPagar)}</strong>
           </div>
           <div>
-            <small><span className="ponto-legenda" style={{ background: 'var(--menta)' }} />Resultado</small>
-            <strong>{dinheiro(sobra)}</strong>
+            <small><span className="ponto-legenda" style={{ background: 'var(--menta)' }} />{sobra < 0 ? 'Faltou no mês' : 'Sobrou no mês'}</small>
+            <strong>{dinheiro(Math.abs(sobra))}</strong>
           </div>
         </div>
       </section>
