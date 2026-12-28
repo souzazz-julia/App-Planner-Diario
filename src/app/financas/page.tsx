@@ -27,7 +27,7 @@ export default function Mes() {
   const mes = mesFinancas ?? mesDe(isoDia(agora));
   const saldo = saldosAte(dados.financas, mes).get(mes)!;
   const { resumo, abertura, manual, fechamento } = saldo;
-  const { entradas, gasto, aPagar, sobra } = resumo;
+  const { entradas, gasto, aPagar } = resumo;
 
   // A barra mostra de onde veio o dinheiro: gasto, ainda vai gastar e o que fica
   const base = Math.max(abertura + entradas, gasto + aPagar);
@@ -80,7 +80,6 @@ export default function Mes() {
       <section className="card-branco" aria-label="Balanço do mês">
         <div className="cabecalho-card">
           <span className="texto-suave">Saldo no fim do mês</span>
-          <span className="etiqueta" style={{ background: 'var(--cinza)' }}>Entrou {dinheiro(entradas)}</span>
         </div>
         <div className={`sobra${fechamento < 0 ? ' negativa' : ''}`}>{dinheiro(fechamento)}</div>
         {!corrigindo ? (
@@ -122,6 +121,18 @@ export default function Mes() {
             </div>
           </div>
         )}
+        {!corrigindo && (
+          <>
+            <div className="linha-abertura" style={{ cursor: 'default' }}>
+              <span>+ Entra no mês</span>
+              <strong>{dinheiro(entradas)}</strong>
+            </div>
+            <div className="linha-abertura" style={{ cursor: 'default' }}>
+              <span>− Sai no mês</span>
+              <strong>{dinheiro(gasto + aPagar)}</strong>
+            </div>
+          </>
+        )}
         <div
           className="barra-balanco"
           role="img"
@@ -141,8 +152,8 @@ export default function Mes() {
             <strong>{dinheiro(aPagar)}</strong>
           </div>
           <div>
-            <small><span className="ponto-legenda" style={{ background: 'var(--menta)' }} />{sobra < 0 ? 'Faltou no mês' : 'Sobrou no mês'}</small>
-            <strong>{dinheiro(Math.abs(sobra))}</strong>
+            <small><span className="ponto-legenda" style={{ background: 'var(--menta)' }} />Fica</small>
+            <strong>{dinheiro(fechamento)}</strong>
           </div>
         </div>
       </section>
